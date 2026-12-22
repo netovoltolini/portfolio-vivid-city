@@ -312,3 +312,59 @@
     transform: none;
   }
 }
+.city {
+  overflow: hidden;
+}
+.scene[data-moving] .resident,
+.scene[data-moving] .intro,
+.scene[data-moving] .place span,
+.scene[data-moving] .bot {
+  opacity: 0;
+  transition: opacity 0.17s;
+}
+.scene:has(.resident:hover, .bot:hover) .glow {
+  opacity: 0.78;
+}
+.fronds {
+  pointer-events: visiblePainted;
+  transform-origin: 0 0;
+}
+.fronds:hover,
+.rain .fronds {
+  animation: sway 1.35s ease-out;
+}
+@keyframes sway {
+  25% {
+    transform: rotate(-7deg);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+  85% {
+    transform: rotate(-1deg);
+  }
+}
+.stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #fff5d0;
+  background: #fff8d9;
+}
+.skyline .sun,
+.skyline .cloud {
+  z-index: 1;
+}
+.scene .intro {
+  z-index: 1;
+}
+@media (max-width: 740px) {
+  .scene .bloom {
+    top: 61%;
+    height: 11%;
+  }
+  .scene .place {
+    height: 24%;
+  }
+}

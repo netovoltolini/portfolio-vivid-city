@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useState, useSyncExternalStore } from "react";
 import { Stock, Grain, Bush, Palm, Truck, Lamp, range, rand } from "./paper";
 
 function Garage() {
@@ -428,10 +428,14 @@ function Scenery({ mobile: m }: { mobile: boolean }) {
                 : "translate(26 21) scale(.84 .94)"
             }
           >
-            <Palm />
+            <g className="fronds">
+              <Palm />
+            </g>
           </g>
           <g transform={"translate(45 " + (y + 42) + ") scale(.68)"}>
-            <Bush flowers />
+            <g className="fronds">
+              <Bush flowers />
+            </g>
           </g>
           <g transform={"translate(" + (m ? 44 : 78) + " " + (y + 69) + ")"}>
             <Lamp />
@@ -464,26 +468,54 @@ function Scenery({ mobile: m }: { mobile: boolean }) {
     </svg>
   );
 }
+const Street = memo(Scenery);
 function watch(fn: () => void) {
   const m = matchMedia("(max-width:740px)");
   m.addEventListener("change", fn);
   return () => m.removeEventListener("change", fn);
 }
-export function Square({ pt }: { pt: boolean }) {
+export function Square({
+  pt,
+  night,
+  dusk,
+}: {
+  pt: boolean;
+  night: boolean;
+  dusk: (next: boolean) => void;
+}) {
   const mobile = useSyncExternalStore(
     watch,
     () => matchMedia("(max-width:740px)").matches,
     () => false,
   );
-  const [night, dusk] = useState(false),
-    [rain, shower] = useState(false);
+  const [rain, shower] = useState(false);
+  useEffect(() => {
+    if (!rain) return;
+    const timer = setTimeout(() => shower(false), 8500);
+    return () => clearTimeout(timer);
+  }, [rain]);
   return (
     <>
       <Stock />
       <div
         className={"skyline" + (night ? " night" : "") + (rain ? " rain" : "")}
       >
+        {night && (
+          <div className="stars" aria-hidden>
+            {range(45).map((i) => (
+              <i
+                key={i}
+                style={{
+                  left: rand(i) * 100 + "%",
+                  top: rand(i + 80) * 35 + "%",
+                  opacity: 0.2 + rand(i + 53) * 0.65,
+                }}
+              />
+            ))}
+          </div>
+        )}
         <button
+          title={pt ? "Alternar dia e noite" : "Switch day and night"}
           type="button"
           className="sun"
           aria-label={pt ? "Alternar dia e noite" : "Switch day and night"}
@@ -496,6 +528,7 @@ export function Square({ pt }: { pt: boolean }) {
           <button
             className={"cloud cloud" + i}
             key={i}
+            title={pt ? "Chuva de verão" : "Summer rain"}
             aria-pressed={rain}
             aria-label={pt ? "Alternar chuva" : "Toggle rain"}
             onClick={() => shower(!rain)}
@@ -516,7 +549,7 @@ export function Square({ pt }: { pt: boolean }) {
             <i key={i} />
           ))}
         </div>
-        <Scenery mobile={mobile} />
+        <Street mobile={mobile} />
         {rain && (
           <div className="drops" aria-hidden>
             {range(65).map((i) => (

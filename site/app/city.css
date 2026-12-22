@@ -271,12 +271,6 @@
   border-radius: 20% 100%;
   background: #fb7a99;
 }
-.scene:has(.place:hover) img {
-  filter: saturate(1.08);
-}
-.scene img {
-  transition: filter 0.5s;
-}
 .scene .place {
   z-index: 1;
 }
@@ -585,49 +579,6 @@ article h2:focus-visible {
     transform: scaleX(0.1);
   }
 }
-.lights {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.lights i {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  width: 5%;
-  aspect-ratio: 1;
-  background: radial-gradient(#fffef1, #ffca4988 40%, transparent 72%);
-  opacity: 0;
-  transition: opacity 0.5s;
-  filter: drop-shadow(0 0 14px #ff9d13);
-}
-.lights i:first-child {
-  left: 5.3%;
-  top: 47%;
-}
-.lights i:nth-child(2) {
-  left: 39.5%;
-  top: 59%;
-  width: 3%;
-}
-.lights i:nth-child(3) {
-  left: 61.5%;
-  top: 58%;
-  width: 3.5%;
-}
-.lights i:last-child {
-  left: 92%;
-  top: 51%;
-}
-.scene:has(:is(.smarapd, .cpp, .ts, .sql):is(:hover, :focus-visible))
-  .lights
-  i:nth-child(-n + 2),
-.scene:has(:is(.aprende, .claw, .chain, .vector):is(:hover, :focus-visible))
-  .lights
-  i:nth-child(n + 3),
-.scene:has(.bot:is(:hover, :focus-visible)) .lights i {
-  opacity: 1;
-}
 @media (max-width: 960px) {
   .scene {
     max-height: 124vw;
@@ -642,22 +593,6 @@ article h2:focus-visible {
   }
   .resident em {
     display: none;
-  }
-  .lights i:first-child {
-    left: 5%;
-    top: 61%;
-  }
-  .lights i:nth-child(2) {
-    left: 36.6%;
-    top: 66%;
-  }
-  .lights i:nth-child(3) {
-    left: 63%;
-    top: 65.2%;
-  }
-  .lights i:last-child {
-    left: 94%;
-    top: 61.4%;
   }
   .rope {
     transform: rotate(24deg);

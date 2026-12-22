@@ -144,9 +144,7 @@ nav {
   isolation: isolate;
   overflow: hidden;
 }
-.scene img {
-  z-index: -1;
-}
+
 .intro,
 .headline {
   text-align: center;

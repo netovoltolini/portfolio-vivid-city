@@ -8,7 +8,7 @@ A página inicial abre em inglês. /pt abre em português. Os fragmentos #city/s
 
 - app/content.ts contém os trechos bilíngues candidatos ao guia. A prévia local sem variáveis faz busca por palavras e exibe o trecho escolhido. Não envia informações para provedores. A janela do chat mantém mensagens apenas em memória.
 - app/portfolio.tsx contém as vistas, os casos, os contatos e a versão de impressão do currículo. app/lab.tsx contém as interações de demonstração.
-- A cidade usa ilustrações responsivas com controles HTML. Os operadores são SVG. As artes foram criadas com a ferramenta integrada de geração de imagens. Os prompts ficam em prompt-cidade.txt e prompt-mobile.txt na pasta superior.
+- A cidade e os ambientes usam elementos HTML e SVG inline. A textura vem de um filtro de ruído e de padrões vetoriais definidos no próprio documento.
 - Antes de publicar, revisar os casos e o currículo. Substituir a amostra didática do resumo por material, trechos e saída autorizados da mesma execução. Conferir relatório, checkpoint e fila de revisão do OpenClaw. Os totais são relatos do processamento e não comprovam revisão médica ou publicação.
 
 ## Projeto Vercel separado
@@ -23,7 +23,17 @@ O blog fica para a primeira atualização.
 
 ## Cidade e histórias
 
-As duas versões do cenário de papel estão em public/plaza.png e public/plaza-phone.png. A ferramenta integrada de geração de imagens preparou as duas bases a partir das ilustrações originais com o prompt salvo em ../prompt-plaza.txt. Os personagens e acessórios são vetores programados em app/crew.tsx. As interações e o modo de movimento reduzido ficam em app/city.css.
+A praça é construída em app/square.tsx. As formas de papel compartilhadas estão em app/paper.tsx, os robôs em app/crew.tsx e os interiores em app/rooms.tsx. O sol alterna dia e noite, as nuvens acionam uma chuva de verão e o ipê solta pétalas. Clicar na fachada entra no edifício. Esc fecha primeiro o caso e depois volta à praça.
+
+| Ambiente | Link | Objetos |
+| --- | --- | --- |
+| Garagem | #city/smarapd/garage | Caminhão, mapa, pneus |
+| Operações | #city/smarapd/office | Planilha e assinatura |
+| Laboratório | #city/aprende/lab | Arquivo de resumos e esteira OpenClaw |
+| Sala de estudos | #city/aprende/study | Tutor, microfone e provas |
+| Servidores | #city/aprende/systems | Fluxos e infraestrutura |
+
+O histórico é local. A tag praca-original marca o commit 89ed0a4, anterior à reconstrução. Para comparar sem tocar na versão atual, execute na raiz do repositório `git worktree add --detach ../portfolio-original praca-original` e inicie a cópia em outra porta a partir de site. A branch cidade-interativa contém a nova versão.
 
 Os seis robôs abrem perfis técnicos em #city/cpp, #city/sql, #city/chain, #city/vector, #city/claw e #city/ts. O catálogo de dez histórias fica em app/stories.ts e a navegação em app/district.tsx. As páginas dos robôs e histórias são separadas do índice do guia. Uma alteração nas histórias não as aprova automaticamente para o guia.
 

@@ -32,6 +32,39 @@ export default function Portfolio({ pt = false }) {
   const lang = pt ? "pt" : "en",
     t = (en: string, br: string) => (pt ? br : en),
     labels = names[lang];
+  const [night, dusk] = useState(false);
+  function enter(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.button ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    event.preventDefault();
+    const place = event.currentTarget,
+      scene = place.parentElement!;
+    if (scene.dataset.moving) return;
+    const from = location.hash;
+    scene.dataset.moving = "true";
+    scene.style.transformOrigin = place.classList.contains("smarapd")
+      ? "17% 62%"
+      : "83% 62%";
+    const zoom = scene.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.65)", opacity: 0 }],
+      { duration: 360, easing: "cubic-bezier(.5,0,.55,1)", fill: "forwards" },
+    );
+    zoom.onfinish = () => {
+      if (place.isConnected && from === location.hash)
+        location.hash = place.hash;
+      else {
+        delete scene.dataset.moving;
+        zoom.cancel();
+      }
+    };
+  }
   const [list, setList] = useState(false),
     [room, setRoom] = useState<Room | undefined>(),
     [page, setPage] = useState<Screen>(""),
@@ -292,10 +325,15 @@ export default function Portfolio({ pt = false }) {
       ) : !list ? (
         <main className="city">
           <div className="scene">
-            <Square pt={pt} />
+            <Square pt={pt} night={night} dusk={dusk} />
             <div className="intro">{title}</div>
             {(["smarapd", "aprende"] as const).map((id) => (
-              <a key={id} href={link(id)} className={"place " + id}>
+              <a
+                key={id}
+                href={link(id)}
+                onClick={enter}
+                className={"place " + id}
+              >
                 <span>
                   {labels[id]}
                   <ArrowUpRight />

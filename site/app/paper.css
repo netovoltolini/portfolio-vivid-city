@@ -6,8 +6,7 @@
 }
 .skyline,
 .scenery,
-.grain,
-.drops {
+.grain {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -67,8 +66,7 @@
 .scene:has(.smarapd:is(:hover, :focus-visible)) .beam,
 .scene:has(.place:is(:hover, :focus-visible)) .glow,
 .night .glow,
-.night .beam,
-.rain .glow {
+.night .beam {
   opacity: 1;
 }
 .truckArt,
@@ -89,7 +87,7 @@
   transform: translate(25px, 16px) scale(1.1);
 }
 .scene:has(.aprende:is(:hover, :focus-visible)) .door {
-  transform: translateX(-84px);
+  transform: translateX(12px);
 }
 .scene:has(.aprende:is(:hover, :focus-visible)) .bookSign {
   filter: drop-shadow(0 0 8px #fb3);
@@ -165,12 +163,6 @@
   left: 76%;
   width: 10%;
 }
-.cloud:is(:hover, :focus-visible) svg {
-  animation: drift 1.8s ease;
-}
-.rain .cloud svg {
-  filter: drop-shadow(3px 5px 3px #6f615250) saturate(0.15) brightness(0.8);
-}
 .birds {
   position: absolute;
   left: 70%;
@@ -206,42 +198,6 @@
 }
 .night .birds i {
   background: #fff3d3;
-}
-.skyline:has(.sun:hover) .birds {
-  animation: flight 2s ease;
-}
-.drops i {
-  position: absolute;
-  top: -4%;
-  height: 25px;
-  width: 2px;
-  background: #87bde9;
-  border-radius: 20px;
-  animation: shower 1.3s linear infinite;
-}
-@keyframes shower {
-  from {
-    transform: skew(-12deg);
-  }
-  to {
-    transform: translate(-10vw, 105cqh) skew(-12deg);
-  }
-}
-@keyframes drift {
-  40% {
-    transform: translate(-12%, 5%);
-  }
-  75% {
-    transform: translate(4%, -4%);
-  }
-}
-@keyframes flight {
-  45% {
-    transform: translate(-5vw, -3vh);
-  }
-  75% {
-    transform: translate(-1vw, 1vh);
-  }
 }
 .scene .place {
   top: 34%;
@@ -304,10 +260,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .drops i {
-    top: 44%;
-    opacity: 0.3;
-  }
   .skyline button:hover {
     transform: none;
   }
@@ -329,8 +281,7 @@
   pointer-events: visiblePainted;
   transform-origin: 0 0;
 }
-.fronds:hover,
-.rain .fronds {
+.fronds:hover {
   animation: sway 1.35s ease-out;
 }
 @keyframes sway {
@@ -366,5 +317,358 @@
   }
   .scene .place {
     height: 24%;
+  }
+}
+
+/* Keep the paper texture at screen resolution as the sets move past it. */
+.scene[data-moving] .skyline {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.scene[data-moving] :is(.place, .bloom, .resident, .bot, .sun) {
+  pointer-events: none;
+}
+.scene[data-moving] .bloom {
+  opacity: 0;
+}
+.scene[data-moving="aprende"] .libraryArt .door {
+  transform: translateX(53px);
+  transition: transform 0.5s 0.22s;
+}
+.scene[data-moving="smarapd"] .garageArt .truckArt {
+  transform: translateX(-370px);
+  transition: transform 0.54s ease-in;
+}
+.scene[data-moving="smarapd"] .loadingBay {
+  opacity: 0;
+  transition: opacity 0.42s;
+}
+.interior[data-entering] {
+  position: absolute;
+  width: 100%;
+  z-index: 2;
+  pointer-events: none;
+  clip-path: inset(50%);
+  background: var(--trim);
+}
+.interior[data-entering] .hall {
+  z-index: 2;
+}
+.interior[data-entering] :is(.floorNav, footer, .station span) {
+  animation: revealControls 0.23s 1.17s both;
+}
+@keyframes revealControls {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.cloud {
+  position: absolute;
+}
+
+.motionToggle {
+  position: fixed;
+  z-index: 5;
+  right: 14px;
+  bottom: 14px;
+  border: 1px solid #57331035;
+  padding: 10px;
+  color: var(--ink);
+  background: var(--milk);
+  box-shadow:
+    0 3px 0 #92552275,
+    0 4px 10px #28190033;
+}
+.motionToggle svg {
+  fill: currentColor;
+  width: 16px;
+  height: 16px;
+}
+.motionToggle:hover {
+  color: var(--milk);
+}
+.motionToggle:has(~ .interior) {
+  bottom: auto;
+  top: calc(82px + 115px);
+  right: 10px;
+}
+.motionToggle:has(~ .interior[data-entering]) {
+  visibility: hidden;
+}
+@media (max-width: 740px) {
+  .motionToggle {
+    right: 7px;
+    bottom: 7px;
+    padding: 8px;
+  }
+  .motionToggle:has(~ .interior) {
+    top: calc(120px + 132px);
+    right: 7px;
+  }
+}
+.petals {
+  --fall: 1cqh;
+  position: absolute;
+  left: 36%;
+  top: 53%;
+  width: 28%;
+  height: 25%;
+  pointer-events: none;
+}
+.petals i {
+  display: block;
+  position: absolute;
+  width: clamp(7px, 1vw, 17px);
+  aspect-ratio: 1.55;
+  border-radius: 100% 20% 80% 30%;
+  background: linear-gradient(
+    145deg,
+    #fff2d8 10%,
+    #ff849c 48%,
+    #dd315f 55%,
+    #ff97a4
+  );
+  box-shadow: 1px 2px 2px #9834334f;
+  opacity: 0;
+}
+.petals i:nth-child(3n) {
+  background: linear-gradient(140deg, #ffe5cb, #ffafc2 48%, #ea5b79);
+  width: clamp(6px, 0.74vw, 14px);
+}
+.petals i:nth-child(even) {
+  --wind: -1;
+}
+@media (max-width: 740px) {
+  .petals {
+    --fall: .52cqh;
+    top: 65%;
+    height: 11%;
+    width: 35%;
+    left: 32%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motionToggle {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .petals i {
+    animation: falling linear infinite;
+  }
+  .cloud0 {
+    animation: breeze 12s ease-in-out infinite alternate;
+  }
+  .cloud1 {
+    animation: breeze 17s -12s ease-in-out infinite alternate-reverse;
+  }
+  .birds {
+    animation: glide 10s -3s ease-in-out alternate infinite;
+  }
+  .birds i {
+    animation: wings 2.4s infinite;
+  }
+  .birds i:nth-child(2) {
+    animation-delay: -1.3s;
+  }
+  .birds i:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+  .stars i {
+    animation: twinkle 3s ease-in-out infinite alternate;
+  }
+  .stars i:nth-child(3n) {
+    animation-delay: -2s;
+  }
+  .stars i:nth-child(2n) {
+    animation-duration: 5s;
+  }
+  .fronds:not(:hover) {
+    animation: leaves 6s ease-in-out infinite alternate;
+  }
+  .scene .robot .eyes,
+  .station .robot .eyes {
+    animation: lookAlive 5.3s var(--phase, -1s) infinite;
+  }
+  .scene .cpp {
+    --phase: -2.7s;
+  }
+  .scene .sql {
+    --phase: -0.3s;
+  }
+  .scene .claw {
+    --phase: -4.5s;
+  }
+  .scene .ts {
+    --phase: -3.7s;
+  }
+  .scene .chain {
+    --phase: -2.2s;
+  }
+  .scene .chain:not(:hover, :focus-visible) .rig {
+    animation: hanging 4s ease-in-out infinite;
+  }
+  .scene .ts:not(:hover, :focus-visible) .rig {
+    animation: hoverBot 3.7s ease-in-out infinite;
+  }
+  .ts:not(:hover, :focus-visible) .propeller,
+  .station .propeller {
+    animation: spin 0.38s linear infinite;
+  }
+  .scene :is(.bot, .cpp, .claw):not(:hover, :focus-visible) .arm {
+    animation: greeting 8s var(--phase, -5s) ease-in-out infinite;
+  }
+  .scene .claw:not(:hover, :focus-visible) .leftArm {
+    animation: greeting 8s -4.2s infinite;
+  }
+  .scene :is(.sql, .vector):not(:hover, :focus-visible) .drawers {
+    animation: storeCard 6.8s var(--phase, -3s) ease-in-out infinite;
+  }
+  .scene :is(.bot, .resident):not(:hover, :focus-visible) .head {
+    animation: curious 7.4s var(--phase, -6s) ease-in-out infinite;
+  }
+}
+.motionToggle[data-paused="true"]
+  ~ :is(.city, .interior)
+  :is(.skyline *, .robot *, .rig, .prop *, .worker *),
+body:has(dialog[open]) :is(.city, .interior) * {
+  animation-play-state: paused !important;
+}
+@keyframes falling {
+  0% {
+    transform: translate(0, 0) rotate(15deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    transform: translate(calc(2.8cqw * var(--wind, 1)), calc(4.5 * var(--fall))) rotate(120deg)
+      scaleY(0.58);
+  }
+  40% {
+    transform: translate(calc(-1.3cqw * var(--wind, 1)), calc(9 * var(--fall))) rotate(215deg);
+  }
+  64% {
+    transform: translate(calc(4cqw * var(--wind, 1)), calc(15 * var(--fall))) rotate(310deg)
+      scaleY(0.45);
+  }
+  79% {
+    opacity: 1;
+    transform: translate(calc(3cqw * var(--wind, 1)), calc(21 * var(--fall))) rotate(380deg)
+      scaleY(0.52);
+  }
+  89%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(3.6cqw * var(--wind, 1)), calc(21.3 * var(--fall))) rotate(380deg)
+      scaleY(0.48);
+  }
+}
+@keyframes breeze {
+  from {
+    transform: translateX(-14%);
+  }
+  to {
+    transform: translate(17%, -8%);
+  }
+}
+@keyframes glide {
+  from {
+    translate: -2vw 2vh;
+  }
+  to {
+    translate: 1vw -1vh;
+  }
+}
+@keyframes wings {
+  15%,
+  38% {
+    scale: 1 0.53;
+    rotate: -9deg;
+  }
+  0%,
+  26%,
+  49% {
+    scale: 1 1;
+  }
+}
+@keyframes leaves {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.15;
+    scale: 0.65;
+  }
+}
+@keyframes lookAlive {
+  0%,
+  48%,
+  53%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1 0.12;
+  }
+}
+@keyframes hanging {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes hoverBot {
+  50% {
+    transform: translateY(-10%) rotate(3deg);
+  }
+}
+@keyframes greeting {
+  0%,
+  12%,
+  23%,
+  36%,
+  100% {
+    rotate: 0deg;
+  }
+  17%,
+  29% {
+    rotate: -33deg;
+  }
+}
+@keyframes storeCard {
+  30%,
+  50% {
+    translate: 0 0;
+  }
+  36%,
+  45% {
+    translate: 5px -6px;
+  }
+}
+@keyframes curious {
+  0%,
+  15%,
+  71%,
+  100% {
+    rotate: 0deg;
+  }
+  23%,
+  41% {
+    rotate: -7deg;
+  }
+  52%,
+  60% {
+    rotate: 4deg;
   }
 }

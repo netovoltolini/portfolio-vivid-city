@@ -1,5 +1,5 @@
-import { memo, useEffect, useState, useSyncExternalStore } from "react";
-import { Stock, Grain, Bush, Palm, Truck, Lamp, range, rand } from "./paper";
+import { memo, useSyncExternalStore } from "react";
+import { Grain, Bush, Palm, Truck, Lamp, range, rand } from "./paper";
 
 function Garage() {
   return (
@@ -47,25 +47,35 @@ function Garage() {
         strokeWidth="8"
         fill="none"
       />
-      {[154, 277].map((i) => (
-        <g key={i} transform={"translate(" + i + " 520)"}>
-          <path d="M0 0V32" stroke="#dab280" strokeWidth="3" />
-          <path d="M-25 36Q0 4 25 36" fill="#fec364" />
-          <ellipse cy="37" rx="24" ry="4" fill="#fffbde" />
-          <path d="M-24 37L-58 146H60L24 37" fill="#ffb755" opacity=".12" />
-        </g>
-      ))}
-      {[0, 1, 2].map((i) => (
-        <g
-          key={i}
-          transform={
-            "translate(" + [297, 319, 313][i] + " " + (641 - i * 43) + ")"
-          }
-        >
-          <rect width="48" height="45" fill="url(#timber)" />
-          <rect x="16" width="10" height="45" fill="#f5bc68" />
-        </g>
-      ))}
+      <rect
+        data-door="smarapd"
+        x="94"
+        y="529"
+        width="279"
+        height="160"
+        fill="#16253b"
+      />
+      <g className="loadingBay">
+        {[154, 277].map((i) => (
+          <g key={i} transform={"translate(" + i + " 520)"}>
+            <path d="M0 0V32" stroke="#dab280" strokeWidth="3" />
+            <path d="M-25 36Q0 4 25 36" fill="#fec364" />
+            <ellipse cy="37" rx="24" ry="4" fill="#fffbde" />
+            <path d="M-24 37L-58 146H60L24 37" fill="#ffb755" opacity=".12" />
+          </g>
+        ))}
+        {[0, 1, 2].map((i) => (
+          <g
+            key={i}
+            transform={
+              "translate(" + [297, 319, 313][i] + " " + (641 - i * 43) + ")"
+            }
+          >
+            <rect width="48" height="45" fill="url(#timber)" />
+            <rect x="16" width="10" height="45" fill="#f5bc68" />
+          </g>
+        ))}
+      </g>
       <path
         d="M423 544L500 550V616L423 615Z"
         fill="url(#panes)"
@@ -147,11 +157,29 @@ function Library() {
         stroke="#ffdfac"
         strokeWidth="7"
       />
-      <g className="door">
-        <rect x="114" y="565" width="104" height="111" fill="url(#iron)" />
-        <path d="M167 565V676" stroke="#ffe2b7" strokeWidth="5" />
-        <path d="M154 618V638M180 618V638" stroke="#ffbd42" strokeWidth="5" />
-      </g>
+      <rect
+        data-door="aprende"
+        x="114"
+        y="565"
+        width="104"
+        height="89"
+        fill="#141e33"
+      />
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`translate(166 565) scale(${side} 1)`}>
+          <g className="door">
+            <rect width="52" height="89" fill="url(#iron)" />
+            <path d="M1 0V89" stroke="#ffe2b7" strokeWidth="4" />
+            <path d="M13 48V68" stroke="#ffbd42" strokeWidth="5" />
+            <path
+              d="M9 36L24 8M15 36L30 8"
+              stroke="#fff5d3"
+              strokeWidth="3"
+              opacity=".2"
+            />
+          </g>
+        </g>
+      ))}
       {range(5).map((i) => (
         <path
           key={i}
@@ -488,18 +516,9 @@ export function Square({
     () => matchMedia("(max-width:740px)").matches,
     () => false,
   );
-  const [rain, shower] = useState(false);
-  useEffect(() => {
-    if (!rain) return;
-    const timer = setTimeout(() => shower(false), 8500);
-    return () => clearTimeout(timer);
-  }, [rain]);
   return (
     <>
-      <Stock />
-      <div
-        className={"skyline" + (night ? " night" : "") + (rain ? " rain" : "")}
-      >
+      <div className={"skyline" + (night ? " night" : "")}>
         {night && (
           <div className="stars" aria-hidden>
             {range(45).map((i) => (
@@ -525,14 +544,7 @@ export function Square({
           <i />
         </button>
         {[0, 1].map((i) => (
-          <button
-            className={"cloud cloud" + i}
-            key={i}
-            title={pt ? "Chuva de verão" : "Summer rain"}
-            aria-pressed={rain}
-            aria-label={pt ? "Alternar chuva" : "Toggle rain"}
-            onClick={() => shower(!rain)}
-          >
+          <div className={"cloud cloud" + i} key={i} aria-hidden>
             <svg viewBox="0 0 175 58">
               <path
                 d="M1 54Q10 20 39 29C53 -4 103 -9 117 27Q135 15 147 35Q163 32 174 54Z"
@@ -542,7 +554,7 @@ export function Square({
               />
               <path d="M8 54Q29 38 49 45Q78 18 113 54Z" fill="#fff8e4" />
             </svg>
-          </button>
+          </div>
         ))}
         <div className="birds">
           {range(3).map((i) => (
@@ -550,20 +562,19 @@ export function Square({
           ))}
         </div>
         <Street mobile={mobile} />
-        {rain && (
-          <div className="drops" aria-hidden>
-            {range(65).map((i) => (
-              <i
-                key={i}
-                style={{
-                  left: rand(i) * 108 + "%",
-                  animationDelay: -rand(50 + i) * 2 + "s",
-                  animationDuration: 0.8 + rand(80 + i) * 0.9 + "s",
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <div className="petals" aria-hidden>
+          {range(17).map((i) => (
+            <i
+              key={i}
+              style={{
+                left: rand(i + 42) * 88 + 4 + "%",
+                top: rand(i + 15) * 24 + "%",
+                animationDelay: -(i * 1.77) + "s",
+                animationDuration: 6 + rand(i + 4) * 5 + "s",
+              }}
+            />
+          ))}
+        </div>
       </div>
       <Grain />
     </>

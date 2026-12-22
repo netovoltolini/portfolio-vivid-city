@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, MessageCircle } from "lucide-react";
-import { Stock, Grain, Bush, Truck, range } from "./paper";
+import { Grain, Bush, Truck, range } from "./paper";
 import { Robot, type Tech } from "./crew";
 import { stories, type Story } from "./stories";
 import { names } from "./content";
@@ -594,15 +594,26 @@ function Backdrop({ room }: { room: Room }) {
     </svg>
   );
 }
-export function Interior({ room, pt }: { room: Room; pt: boolean }) {
+export function Interior({
+  room,
+  pt,
+  entering,
+}: {
+  room: Room;
+  pt: boolean;
+  entering: boolean;
+}) {
   const lang = pt ? "pt" : "en",
     current = rooms[room],
     hub = current.hub,
     labels = names[lang],
     data = stories(pt);
   return (
-    <main className={"interior " + hub + "Room"}>
-      <Stock />
+    <main
+      className={"interior " + hub + "Room"}
+      inert={entering}
+      data-entering={entering || undefined}
+    >
       <div className="floorNav">
         <a className="outside" href="#city">
           <ArrowLeft />

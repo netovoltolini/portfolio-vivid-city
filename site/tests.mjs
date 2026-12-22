@@ -41,9 +41,19 @@ try {
     assert.equal(await p.locator(".scene img,.scene image").count(), 0);
     await click(".sun");
     await p.locator(".skyline.night").waitFor();
-    await click(".cloud0");
-    await p.locator(".skyline.rain").waitFor();
-    await click(".cloud0");
+    assert.equal(await p.locator("button.cloud,.drops").count(), 0);
+    const petal = p.locator(".petals i").first();
+    const playing = () =>
+      petal.evaluate((el) => el.getAnimations()[0]?.playState);
+    if (width >= 500) {
+      assert.equal(await playing(), "running");
+      await click(".motionToggle");
+      assert.equal(await playing(), "paused");
+      await click(".motionToggle");
+      assert.equal(await playing(), "running");
+    } else {
+      assert.equal(await playing(), undefined);
+    }
     await click(".sun");
     await p.waitForTimeout(900);
     await p.screenshot({ path: "../preview-" + width + ".jpg", quality: 85 });

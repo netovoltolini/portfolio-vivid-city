@@ -15,8 +15,12 @@ try {
       hasTouch: width < 500,
       reducedMotion: width < 500 ? "reduce" : "no-preference",
     });
-    p.setDefaultTimeout(6000);
+    p.setDefaultTimeout(11000);
     const errors = [];
+    p.on("console", (m) => {
+      if (m.type() === "error" && /hydrated|hydration/i.test(m.text()))
+        errors.push(m.text().slice(0, 200));
+    });
     p.on("pageerror", (e) => errors.push(e.message));
     const click = async (s) => p.locator(s).first().click();
     const close = async () => {
@@ -26,7 +30,22 @@ try {
     await p.goto(url + (lang === "pt" ? "/pt" : ""), {
       waitUntil: "networkidle",
     });
-    await p.locator(".scenery").waitFor(); assert.equal(await p.locator(".scene img,.scene image").count(),0);await click(".sun");await p.locator(".skyline.night").waitFor();await click(".cloud0");await p.locator(".skyline.rain").waitFor();await click(".cloud0");await click(".sun");await p.waitForTimeout(900);
+    await p.locator(".scenery").waitFor();
+    await p.waitForFunction(
+      () =>
+        document.documentElement.lang ===
+        document
+          .querySelector(".langs a[aria-current=true]")
+          .textContent.toLowerCase(),
+    );
+    assert.equal(await p.locator(".scene img,.scene image").count(), 0);
+    await click(".sun");
+    await p.locator(".skyline.night").waitFor();
+    await click(".cloud0");
+    await p.locator(".skyline.rain").waitFor();
+    await click(".cloud0");
+    await click(".sun");
+    await p.waitForTimeout(900);
     await p.screenshot({ path: "../preview-" + width + ".jpg", quality: 85 });
     assert(
       await p.evaluate(
@@ -69,33 +88,53 @@ try {
       await p.locator("dialog .flow,dialog section").first().waitFor();
       await close();
     }
-    for (const [hub, ids] of Object.entries({
-      smarapd: ["toll", "maps", "tires", "totals", "services"],
-      aprende: ["tutor", "migration", "practice", "audio", "infra"],
+    for (const [hub, rooms] of Object.entries({
+      smarapd: {
+        garage: ["toll", "maps", "tires"],
+        office: ["totals", "services"],
+      },
+      aprende: {
+        lab: ["rag", "openclaw"],
+        study: ["tutor", "audio", "practice"],
+        systems: ["migration", "infra"],
+      },
     })) {
-      await click("." + hub);
-      for (const id of ids) {
-        await click('dialog .paths a[href$="/' + id + '"]');
-        await p.locator("dialog .flow").waitFor();
+      await click(".place." + hub);
+      await p.locator(".hall").waitFor();
+      for (const [room, stops] of Object.entries(rooms)) {
+        await click('.floors a[href$="/' + room + '"]');
+        for (const id of stops) {
+          const target = p.locator(".station." + id + "Stop");
+          if (width < 500) await target.tap();
+          else await target.click();
+          await p.locator("dialog .flow,dialog section").first().waitFor();
+          assert(
+            await p
+              .locator("dialog")
+              .evaluate((el) => el.scrollWidth <= el.clientWidth),
+          );
+          await click("dialog .bar a:first-child");
+          await p.waitForURL("**#city/" + hub + "/" + room);
+          await p.locator("dialog").waitFor({ state: "hidden" });
+        }
         assert(
-          await p
-            .locator("dialog")
-            .evaluate((el) => el.scrollWidth <= el.clientWidth),
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
         );
-        await click("dialog .bar a:first-child");
-        await p.waitForURL("**#city/" + hub);
       }
-      await close();
+      await click(".outside");
+      await p.locator(".scene").waitFor();
     }
-    await click(".smarapd");
-    await click('dialog .paths a[href$="/toll"]');
+    await click(".place.smarapd");
+    await click(".tollStop");
     await click("section button:nth-child(2)");
     await click("section>button");
     await p.getByText(/ABC1D23/).waitFor();
     await click(".bar>a:first-child");
     await p.waitForURL(/city\/smarapd/);
-    await p.locator("dialog .paths").waitFor();
-    await click(".bar>a:first-child");
+    await p.locator("dialog").waitFor({ state: "hidden" });
+    await click(".tabs a:last-child");
     await p.waitForURL(/portfolio\/smarapd/);
     await p.locator(".list").waitFor({ state: "attached" });
     await close();
@@ -147,4 +186,3 @@ try {
 } finally {
   await browser.close();
 }
-

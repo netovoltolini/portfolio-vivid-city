@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Interior, rooms, roomIds, roomFor, type Room } from "./rooms";
+import "./rooms.css";
 import { Square } from "./square";
 import "./paper.css";
 import {
@@ -31,6 +33,7 @@ export default function Portfolio({ pt = false }) {
     t = (en: string, br: string) => (pt ? br : en),
     labels = names[lang];
   const [list, setList] = useState(false),
+    [room, setRoom] = useState<Room | undefined>(),
     [page, setPage] = useState<Screen>(""),
     [messages, update] = useState<Reply[]>([]),
     [busy, setBusy] = useState(false);
@@ -43,13 +46,44 @@ export default function Portfolio({ pt = false }) {
         : null;
   const modal = useRef<HTMLDialogElement>(null),
     end = useRef<HTMLDivElement>(null);
-  const link = (s: Screen = "", v = list) =>
-    "#" + (v ? "portfolio" : "city") + (s ? "/" + s : "");
+  const inside = !list && room;
+  const showDialog = !!page && (!inside || rooms[inside].hub !== page);
+  const link = (s: Screen = "", v = list) => {
+    const destination = s === page ? room : roomFor(s);
+    const tail = s && inside && !v ? destination || room : undefined;
+    return (
+      "#" +
+      (v ? "portfolio" : "city") +
+      (s ? "/" + s : "") +
+      (tail ? "/" + tail : "")
+    );
+  };
+  const exit = inside ? "#city/" + rooms[inside].hub + "/" + inside : link();
+  useEffect(() => {
+    if (!inside || showDialog) return;
+    function leave(e: KeyboardEvent) {
+      if (e.key === "Escape") location.hash = "#city";
+    }
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, [inside, showDialog]);
   useEffect(() => {
     document.documentElement.lang = lang;
     function sync() {
-      const [view, topic] = location.hash.slice(1).split("/");
+      const [view, topic, floor] = location.hash.slice(1).split("/");
       setList(view === "portfolio");
+      const next = roomIds.find((k) => k === floor);
+      const hub = topic === "smarapd" || topic === "aprende";
+      setRoom(
+        view === "portfolio"
+          ? undefined
+          : hub
+            ? next && rooms[next].hub === topic
+              ? next
+              : roomFor(topic)
+            : next,
+      );
+      if (hub || !topic) window.scrollTo(0, 0);
       setPage(
         isStory(topic) ||
           isTech(topic) ||
@@ -65,12 +99,12 @@ export default function Portfolio({ pt = false }) {
   }, [lang]);
   useEffect(() => {
     const box = modal.current!;
-    if (page) {
+    if (showDialog) {
       box.showModal();
       box.scrollTop = 0;
       box.querySelector("h2")?.focus({ preventScroll: true });
     } else box.close();
-  }, [page]);
+  }, [page, showDialog]);
   useEffect(() => {
     if (page === "guide") end.current?.scrollIntoView({ block: "nearest" });
   }, [messages, busy, page]);
@@ -253,7 +287,9 @@ export default function Portfolio({ pt = false }) {
           {langs}
         </nav>
       </header>
-      {!list ? (
+      {inside ? (
+        <Interior pt={pt} room={inside} />
+      ) : !list ? (
         <main className="city">
           <div className="scene">
             <Square pt={pt} />
@@ -292,194 +328,204 @@ export default function Portfolio({ pt = false }) {
         aria-labelledby="heading"
         onCancel={(e) => {
           e.preventDefault();
-          location.hash = link();
+          location.hash = exit;
         }}
         onClick={(e) => {
-          if (e.target === modal.current) location.hash = link();
+          if (e.target === modal.current) location.hash = exit;
         }}
       >
-        <article key={page} data-hub={parent || page}>
-          <div className="bar">
-            {parent ? (
-              <a href={link(parent)}>
-                <ArrowLeft /> {labels[parent]}
+        {showDialog && (
+          <article key={page} data-hub={parent || page}>
+            <div className="bar">
+              {inside ? (
+                <a href={exit}>
+                  <ArrowLeft />
+                  {rooms[inside][lang]}
+                </a>
+              ) : parent ? (
+                <a href={link(parent)}>
+                  <ArrowLeft /> {labels[parent]}
+                </a>
+              ) : (
+                <a href={link(page, !list)}>
+                  {list ? <Map /> : <Rows3 />}
+                  {list ? t("City", "Cidade") : t("Portfolio", "Portfólio")}
+                </a>
+              )}
+              {langs}
+              <a aria-label={t("Close", "Fechar")} href={exit}>
+                <X />
               </a>
-            ) : (
-              <a href={link(page, !list)}>
-                {list ? <Map /> : <Rows3 />}
-                {list ? t("City", "Cidade") : t("Portfolio", "Portfólio")}
-              </a>
+            </div>
+            <h2 id="heading" tabIndex={-1}>
+              {page === "guide"
+                ? guide
+                : page === "resume"
+                  ? "Altair Voltolini Neto"
+                  : isStory(page)
+                    ? stories(pt)[page].name
+                    : isTech(page)
+                      ? crew(pt)[page].name
+                      : page
+                        ? labels[page]
+                        : ""}
+            </h2>
+            {page === "resume" && (
+              <>
+                <b>Software Engineer · Backend &amp; Applied AI</b>
+                <p>{facts.resume[lang]}</p>
+                {resume}
+                <button onClick={() => window.print()}>
+                  <Printer />
+                  {t("Print / Save PDF", "Imprimir / Salvar PDF")}
+                </button>
+              </>
             )}
-            {langs}
-            <a aria-label={t("Close", "Fechar")} href={link()}>
-              <X />
-            </a>
-          </div>
-          <h2 id="heading" tabIndex={-1}>
-            {page === "guide"
-              ? guide
-              : page === "resume"
-                ? "Altair Voltolini Neto"
-                : isStory(page)
-                  ? stories(pt)[page].name
-                  : isTech(page)
-                    ? crew(pt)[page].name
-                    : page
-                      ? labels[page]
-                      : ""}
-          </h2>
-          {page === "resume" && (
-            <>
-              <b>Software Engineer · Backend &amp; Applied AI</b>
-              <p>{facts.resume[lang]}</p>
-              {resume}
-              <button onClick={() => window.print()}>
-                <Printer />
-                {t("Print / Save PDF", "Imprimir / Salvar PDF")}
-              </button>
-            </>
-          )}
-          {page === "contact" && (
-            <>
-              <p>
-                <MapPin /> Ribeirão Preto, SP · {t("Brazil", "Brasil")}
-              </p>
-              {contact}
-            </>
-          )}
-          {(page === "smarapd" ||
-            page === "aprende" ||
-            isStory(page) ||
-            isTech(page)) && <District pt={pt} page={page} link={link} />}
-          {page === "aprende" && (
-            <>
-              <h3>{t("Engineering lab", "Laboratório de engenharia")}</h3>
-              {cards(["rag", "openclaw"])}
-              <More pt={pt} link={link} />
-            </>
-          )}
-          {page === "rag" && (
-            <>
-              <p>{facts.rag[lang]}</p>
-              <Lab pt={pt} />
-              <h3>
-                {t(
-                  "What makes a summary useful?",
-                  "O que torna um resumo útil?",
-                )}
-              </h3>
-              <p>
-                {t(
-                  "A short answer could omit the explanation a student needed. I revised the prompt to match depth to the topic and prioritize scientific accuracy. The route can use supplied notes or a transcript alongside retrieved context, then returns Markdown for reading.",
-                  "Uma resposta curta podia omitir a explicação de que o aluno precisava. Revisei o prompt para ajustar a profundidade ao assunto e priorizar rigor científico. A rota pode usar anotações ou uma transcrição junto ao contexto recuperado e entrega Markdown para leitura.",
-                )}
-              </p>
-              <div className="quick">
-                <a href={link("migration")}>Flowise → LangChain.js</a>
-                <a href={link("tutor")}>PubMed</a>
-              </div>
-              {cards(["openclaw"])}
-            </>
-          )}
-          {page === "openclaw" && (
-            <>
-              <p>{facts.openclaw[lang]}</p>
-              <Lab pt={pt} claw />
-              <h3>
-                {t(
-                  "When the agent took shortcuts",
-                  "Quando o agente tomou atalhos",
-                )}
-              </h3>
-              <p>
-                {t(
-                  "Some batches came back short. Others contained ellipses or paraphrases where the question needed to be copied literally. A plausible sentence could still be a bad extraction. That is why I separated the agent’s classification task from structural checks and kept an audit trail for exceptions.",
-                  "Alguns lotes voltavam com menos questões. Outros tinham reticências ou paráfrases onde o enunciado precisava ser literal. Uma frase convincente ainda podia ser uma extração incorreta. Por isso, separei o trabalho de classificação dos agentes das verificações de estrutura e mantive uma trilha de auditoria para as exceções.",
-                )}
-              </p>
-              {cards(["rag"])}
-            </>
-          )}
-          {page === "guide" && (
-            <>
-              <div className="guideIntro">
-                <Robot kind="guide" />
+            {page === "contact" && (
+              <>
+                <p>
+                  <MapPin /> Ribeirão Preto, SP · {t("Brazil", "Brasil")}
+                </p>
+                {contact}
+              </>
+            )}
+            {(page === "smarapd" ||
+              page === "aprende" ||
+              isStory(page) ||
+              isTech(page)) && <District pt={pt} page={page} link={link} />}
+            {page === "aprende" && (
+              <>
+                <h3>{t("Engineering lab", "Laboratório de engenharia")}</h3>
+                {cards(["rag", "openclaw"])}
+                <More pt={pt} link={link} />
+              </>
+            )}
+            {page === "rag" && (
+              <>
+                <p>{facts.rag[lang]}</p>
+                <Lab pt={pt} />
+                <h3>
+                  {t(
+                    "What makes a summary useful?",
+                    "O que torna um resumo útil?",
+                  )}
+                </h3>
                 <p>
                   {t(
-                    "Ask about my experience or projects. Answers link to the relevant section.",
-                    "Pergunte sobre minha experiência ou projetos. Cada resposta indica a seção de origem.",
+                    "A short answer could omit the explanation a student needed. I revised the prompt to match depth to the topic and prioritize scientific accuracy. The route can use supplied notes or a transcript alongside retrieved context, then returns Markdown for reading.",
+                    "Uma resposta curta podia omitir a explicação de que o aluno precisava. Revisei o prompt para ajustar a profundidade ao assunto e priorizar rigor científico. A rota pode usar anotações ou uma transcrição junto ao contexto recuperado e entrega Markdown para leitura.",
                   )}
                 </p>
-              </div>
-              <div className="quick">
-                {[
-                  t("How did you integrate xlsxio?", "Como integrou a xlsxio?"),
-                  t(
-                    "How does RAG work in Aprende.ai?",
-                    "Como funciona o RAG no Aprende.ai?",
-                  ),
-                  t(
-                    "Why checkpoints in OpenClaw?",
-                    "Por que usar checkpoints no OpenClaw?",
-                  ),
-                ].map((q) => (
-                  <button key={q} disabled={busy} onClick={() => ask(q)}>
-                    {q}
-                  </button>
-                ))}
-              </div>
-              <div aria-live="polite">
-                {messages.map((m, i) => (
-                  <div key={i} className={m.question ? "question" : "answer"}>
-                    {m.text}
-                    {m.source && (
-                      <a href={link(m.source)}>
-                        {labels[m.source]} <ArrowRight />
-                      </a>
-                    )}
-                  </div>
-                ))}
-                {busy && "…"}
-                <div ref={end} />
-              </div>
-              <div className="quick">
-                {(["smarapd", "aprende", "contact"] as const).map((id) => (
-                  <a key={id} href={link(id)}>
-                    {labels[id]}
-                  </a>
-                ))}
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const f = e.currentTarget;
-                  ask(String(new FormData(f).get("q")));
-                  f.reset();
-                }}
-              >
-                <input
-                  maxLength={320}
-                  name="q"
-                  required
-                  aria-label={t("Question", "Pergunta")}
-                  placeholder={t("Ask a question…", "Faça uma pergunta…")}
-                />
-                <button disabled={busy} aria-label={t("Send", "Enviar")}>
-                  <Send />
-                </button>
-              </form>
-            </>
-          )}
-          {page &&
-            page !== "guide" &&
-            page !== "contact" &&
-            page !== "resume" && (
-              <a className="ask" href={link("guide")}>
-                <MessageCircle />
-                {guide}
-              </a>
+                <div className="quick">
+                  <a href={link("migration")}>Flowise → LangChain.js</a>
+                  <a href={link("tutor")}>PubMed</a>
+                </div>
+                {cards(["openclaw"])}
+              </>
             )}
-        </article>
+            {page === "openclaw" && (
+              <>
+                <p>{facts.openclaw[lang]}</p>
+                <Lab pt={pt} claw />
+                <h3>
+                  {t(
+                    "When the agent took shortcuts",
+                    "Quando o agente tomou atalhos",
+                  )}
+                </h3>
+                <p>
+                  {t(
+                    "Some batches came back short. Others contained ellipses or paraphrases where the question needed to be copied literally. A plausible sentence could still be a bad extraction. That is why I separated the agent’s classification task from structural checks and kept an audit trail for exceptions.",
+                    "Alguns lotes voltavam com menos questões. Outros tinham reticências ou paráfrases onde o enunciado precisava ser literal. Uma frase convincente ainda podia ser uma extração incorreta. Por isso, separei o trabalho de classificação dos agentes das verificações de estrutura e mantive uma trilha de auditoria para as exceções.",
+                  )}
+                </p>
+                {cards(["rag"])}
+              </>
+            )}
+            {page === "guide" && (
+              <>
+                <div className="guideIntro">
+                  <Robot kind="guide" />
+                  <p>
+                    {t(
+                      "Ask about my experience or projects. Answers link to the relevant section.",
+                      "Pergunte sobre minha experiência ou projetos. Cada resposta indica a seção de origem.",
+                    )}
+                  </p>
+                </div>
+                <div className="quick">
+                  {[
+                    t(
+                      "How did you integrate xlsxio?",
+                      "Como integrou a xlsxio?",
+                    ),
+                    t(
+                      "How does RAG work in Aprende.ai?",
+                      "Como funciona o RAG no Aprende.ai?",
+                    ),
+                    t(
+                      "Why checkpoints in OpenClaw?",
+                      "Por que usar checkpoints no OpenClaw?",
+                    ),
+                  ].map((q) => (
+                    <button key={q} disabled={busy} onClick={() => ask(q)}>
+                      {q}
+                    </button>
+                  ))}
+                </div>
+                <div aria-live="polite">
+                  {messages.map((m, i) => (
+                    <div key={i} className={m.question ? "question" : "answer"}>
+                      {m.text}
+                      {m.source && (
+                        <a href={link(m.source)}>
+                          {labels[m.source]} <ArrowRight />
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                  {busy && "…"}
+                  <div ref={end} />
+                </div>
+                <div className="quick">
+                  {(["smarapd", "aprende", "contact"] as const).map((id) => (
+                    <a key={id} href={link(id)}>
+                      {labels[id]}
+                    </a>
+                  ))}
+                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = e.currentTarget;
+                    ask(String(new FormData(f).get("q")));
+                    f.reset();
+                  }}
+                >
+                  <input
+                    maxLength={320}
+                    name="q"
+                    required
+                    aria-label={t("Question", "Pergunta")}
+                    placeholder={t("Ask a question…", "Faça uma pergunta…")}
+                  />
+                  <button disabled={busy} aria-label={t("Send", "Enviar")}>
+                    <Send />
+                  </button>
+                </form>
+              </>
+            )}
+            {page &&
+              page !== "guide" &&
+              page !== "contact" &&
+              page !== "resume" && (
+                <a className="ask" href={link("guide")}>
+                  <MessageCircle />
+                  {guide}
+                </a>
+              )}
+          </article>
+        )}
       </dialog>
     </>
   );

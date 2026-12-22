@@ -54,6 +54,7 @@ export default function Portfolio({ pt = false }) {
   const modal = useRef<HTMLDialogElement>(null),
     end = useRef<HTMLDivElement>(null);
   const inside = !list && room;
+  const displayedRoom = inside || approaching?.room;
   const showDialog = !!page && (!inside || rooms[inside].hub !== page);
   const link = (s: Screen = "", v = list) => {
     const destination = s === page ? room : roomFor(s);
@@ -316,12 +317,8 @@ export default function Portfolio({ pt = false }) {
           {paused ? <Play /> : <Pause />}
         </button>
       )}
-      {(inside || approaching) && (
-        <Interior
-          pt={pt}
-          room={inside || approaching!.room}
-          entering={!!approaching}
-        />
+      {displayedRoom && (
+        <Interior pt={pt} room={displayedRoom} entering={!!approaching} />
       )}
       {inside ? null : !list ? (
         <main className="city">
@@ -332,7 +329,7 @@ export default function Portfolio({ pt = false }) {
               <a
                 key={id}
                 href={link(id)}
-                onClick={(e) => enter(e, id)}
+                onClick={paused ? undefined : (e) => enter(e, id)}
                 className={"place " + id}
               >
                 <span>

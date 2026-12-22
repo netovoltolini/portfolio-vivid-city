@@ -98,12 +98,9 @@
   overflow: visible;
   filter: drop-shadow(7px 9px 3px #4023194a);
 }
-.station .robot {
-  position: absolute;
-  right: 0;
-  bottom: 3%;
-  width: 33%;
-  max-width: 170px;
+.station .worker .robot {
+  overflow: visible;
+  filter: none;
 }
 .station span {
   position: absolute;
@@ -146,32 +143,8 @@
   bottom: 6%;
   color: var(--accent);
 }
-.station:is(:hover, :focus-visible) .motion {
-  animation: hop 0.7s;
-}
-.station:is(:hover, :focus-visible) .gate {
-  transform: rotate(-40deg);
-}
 .gate {
-  transform-origin: 60px 225px;
-}
-.gate,
-.file,
-.picker,
-.belt,
-.signature {
-  transition:
-    transform 0.6s,
-    stroke-dashoffset 0.8s;
-}
-.station:is(:hover, :focus-visible) .file {
-  transform: translateY(-34px);
-}
-.station:is(:hover, :focus-visible) .picker {
-  transform: translateY(-38px);
-}
-.station:is(:hover, :focus-visible) .belt {
-  transform: translateX(25px);
+  transform-origin: 58px 226px;
 }
 .station:is(:hover, :focus-visible) .pin {
   animation: bounce 0.64s;
@@ -179,17 +152,12 @@
 .station:is(:hover, :focus-visible) .led {
   fill: yellow;
 }
-.station:is(:hover, :focus-visible) .pulse {
-  animation: sound 0.55s 2;
+.pulse {
   transform-origin: center;
   transform-box: fill-box;
 }
 .signature {
   stroke-dasharray: 250;
-  stroke-dashoffset: 141;
-}
-.station:is(:hover, :focus-visible) .signature {
-  stroke-dashoffset: 0;
 }
 @keyframes arrive {
   from {
@@ -290,16 +258,557 @@
     width: 100%;
     left: 0;
   }
-  .station .robot {
-    right: 10%;
-    width: min(22vw, 12svh);
-    bottom: 7%;
-  }
+
   .interior footer {
     font-size: 13px;
     padding: 18px 4%;
   }
   .interior footer svg {
     width: 16px;
+  }
+}
+
+/* Each station uses a common clock for the hand and the machine it operates. */
+.station {
+  --cycle: 4.8s;
+  --phase: 0s;
+}
+.station:nth-child(2) {
+  --phase: -1.35s;
+}
+.station:nth-child(3) {
+  --phase: -2.7s;
+}
+.station .worker .head {
+  transform: rotate(-9deg);
+}
+.station .worker .eyes {
+  translate: -5px 0;
+}
+.station .worker .arm {
+  transform: rotate(-14deg);
+}
+.station .worker .leftArm {
+  transform: rotate(-58deg);
+}
+.station .robot-chain .arm {
+  transform: rotate(-40deg);
+}
+.station .robot-claw .arm {
+  transform: rotate(-70deg);
+}
+.station .worker .leftArm,
+.worker .head,
+.worker .arm,
+.worker .motion {
+  transform-origin: 0 0;
+}
+.station .worker .head {
+  transform-origin: 76px 85px;
+}
+.station .worker .motion {
+  transform-origin: 76px 154px;
+}
+.hubcap,
+.roller {
+  transform-origin: 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .worker .head {
+    animation: supervise var(--cycle) var(--phase) ease-in-out infinite;
+  }
+  .worker .arm {
+    animation: steady var(--cycle) var(--phase) ease-in-out infinite;
+  }
+  .station:is(:hover, :focus-visible) .worker .head {
+    animation: nod 0.86s ease-in-out;
+  }
+  .station:is(:hover, :focus-visible) .worker .arm {
+    animation: wave 0.46s 2;
+  }
+  .station .leftArm {
+    animation: pressKey var(--cycle) var(--phase) ease-in-out infinite;
+  }
+  .keycap {
+    animation: tapKey var(--cycle) var(--phase) ease-in-out infinite;
+  }
+  .led {
+    animation: statusLed 1.9s infinite;
+  }
+  .gate {
+    animation: openGate var(--cycle) infinite;
+  }
+  .signal {
+    animation: greenLight var(--cycle) infinite;
+  }
+  .tollStop .truckArt {
+    animation: driveThrough var(--cycle) infinite;
+  }
+  .tracker {
+    animation: traceRoute var(--cycle) var(--phase) infinite;
+  }
+  .mapsStop .leftArm {
+    animation-name: point;
+  }
+  .tiresStop .leftArm {
+    animation-name: tighten;
+  }
+  .hubcap {
+    animation: turnHub var(--cycle) var(--phase) infinite;
+  }
+  .cellScan {
+    animation: addRows var(--cycle) steps(4) infinite;
+  }
+  .signature {
+    animation: sign var(--cycle) var(--phase) infinite;
+  }
+  .servicesStop .leftArm {
+    animation-name: writeName;
+  }
+  .practiceStop .leftArm {
+    animation-name: markCard;
+  }
+  .checkmark {
+    animation: answer 4s infinite;
+    stroke-dasharray: 32;
+  }
+  .ragStop .leftArm {
+    animation-name: readFile;
+  }
+  .file {
+    animation: pullDrawer var(--cycle) infinite;
+  }
+  .excerpt {
+    animation: retrieve var(--cycle) infinite;
+  }
+  .scannerLight {
+    animation: scan var(--cycle) infinite;
+  }
+  .picker,
+  .liftBox {
+    animation: pick var(--cycle) var(--phase) infinite;
+  }
+  .belt {
+    animation: transport var(--cycle) var(--phase) infinite;
+  }
+  .roller {
+    animation: roll var(--cycle) var(--phase) infinite;
+  }
+  .messageLine {
+    animation: dialogue 4.8s infinite;
+  }
+  .audioStop .leftArm {
+    animation-name: record;
+  }
+  .pulse {
+    animation: sound 0.75s ease-in-out infinite;
+  }
+  .soundRings {
+    animation: sing 0.75s ease-out infinite;
+  }
+  .flowLine {
+    animation: transmit 0.55s linear infinite;
+  }
+  .infraStop .worker {
+    animation: inspect 6s ease-in-out infinite;
+  }
+  .infraStop .leftArm {
+    animation-name: readFile;
+  }
+}
+@keyframes supervise {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  23%,
+  36% {
+    transform: translate(-6px, 4px) rotate(-16deg);
+  }
+  55%,
+  78% {
+    transform: translate(-3px, -2px) rotate(-4deg);
+  }
+}
+@keyframes steady {
+  30%,
+  72% {
+    rotate: -18deg;
+  }
+}
+@keyframes nod {
+  35% {
+    transform: rotate(8deg);
+  }
+  66% {
+    transform: translateY(5px) rotate(3deg);
+  }
+}
+@keyframes pressKey {
+  0%,
+  12%,
+  28%,
+  46%,
+  62%,
+  100% {
+    transform: rotate(-83deg);
+  }
+  18%,
+  22%,
+  53%,
+  57% {
+    transform: rotate(-45deg);
+  }
+}
+@keyframes tapKey {
+  0%,
+  12%,
+  28%,
+  46%,
+  62%,
+  100% {
+    translate: 0 0;
+  }
+  18%,
+  22%,
+  53%,
+  57% {
+    translate: 0 6px;
+  }
+}
+@keyframes statusLed {
+  0%,
+  40%,
+  70%,
+  100% {
+    opacity: 0.95;
+  }
+  45%,
+  60% {
+    opacity: 0.18;
+  }
+}
+@keyframes openGate {
+  0%,
+  20%,
+  81%,
+  100% {
+    transform: rotate(0);
+  }
+  40%,
+  65% {
+    transform: rotate(-36deg);
+  }
+}
+@keyframes greenLight {
+  20%,
+  80% {
+    fill: #fa6436;
+  }
+  28%,
+  68% {
+    fill: #56ffac;
+  }
+}
+@keyframes driveThrough {
+  0%,
+  23% {
+    transform: translateX(-10px);
+  }
+  50%,
+  68% {
+    transform: translateX(13px);
+  }
+  90%,
+  100% {
+    transform: translateX(-10px);
+  }
+}
+@keyframes traceRoute {
+  0%,
+  12% {
+    translate: 0 0;
+  }
+  33% {
+    translate: 99px -24px;
+  }
+  56% {
+    translate: 150px -97px;
+  }
+  80%,
+  100% {
+    translate: 231px -72px;
+  }
+}
+@keyframes point {
+  0%,
+  12% {
+    transform: rotate(-85deg);
+  }
+  33% {
+    transform: rotate(-71deg);
+  }
+  56% {
+    transform: rotate(-56deg);
+  }
+  80% {
+    transform: rotate(-36deg);
+  }
+  100% {
+    transform: rotate(-85deg);
+  }
+}
+@keyframes tighten {
+  10%,
+  36%,
+  65% {
+    transform: rotate(-43deg);
+  }
+  22%,
+  48%,
+  77% {
+    transform: rotate(-71deg);
+  }
+}
+@keyframes turnHub {
+  0%,
+  10% {
+    rotate: 0deg;
+  }
+  22%,
+  36% {
+    rotate: 120deg;
+  }
+  48%,
+  65% {
+    rotate: 240deg;
+  }
+  77%,
+  100% {
+    rotate: 360deg;
+  }
+}
+@keyframes addRows {
+  0%,
+  16% {
+    translate: 0 0;
+  }
+  72%,
+  100% {
+    translate: 0 59px;
+  }
+}
+@keyframes sign {
+  0%,
+  14% {
+    stroke-dashoffset: 250;
+  }
+  68%,
+  90% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -250;
+  }
+}
+@keyframes writeName {
+  0%,
+  14%,
+  100% {
+    transform: rotate(-81deg);
+  }
+  24% {
+    transform: rotate(-67deg);
+  }
+  30% {
+    transform: rotate(-69deg);
+  }
+  44% {
+    transform: rotate(-54deg);
+  }
+  56% {
+    transform: rotate(-55deg);
+  }
+  68%,
+  84% {
+    transform: rotate(-36deg);
+  }
+}
+@keyframes markCard {
+  0%,
+  100% {
+    transform: rotate(-68deg);
+  }
+  22%,
+  42% {
+    transform: rotate(-59deg);
+  }
+  33%,
+  52% {
+    transform: rotate(-53deg);
+  }
+  65%,
+  80% {
+    transform: rotate(-44deg);
+  }
+}
+@keyframes answer {
+  0%,
+  17% {
+    stroke-dashoffset: 32;
+  }
+  24%,
+  77% {
+    stroke-dashoffset: 0;
+  }
+  93%,
+  100% {
+    stroke-dashoffset: -32;
+  }
+}
+@keyframes pullDrawer {
+  20%,
+  78% {
+    translate: 0 0;
+  }
+  32%,
+  62% {
+    translate: 0 12px;
+  }
+}
+@keyframes retrieve {
+  0%,
+  12%,
+  100% {
+    transform: translateY(25px);
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(-51px);
+  }
+  49%,
+  75% {
+    transform: translate(37px, 93px) rotate(-6deg);
+    opacity: 1;
+  }
+  82% {
+    transform: translate(37px, 100px);
+    opacity: 0;
+  }
+  83% {
+    transform: translateY(25px);
+    opacity: 0;
+  }
+}
+@keyframes readFile {
+  0%,
+  30%,
+  100% {
+    transform: rotate(-82deg);
+  }
+  48%,
+  70% {
+    transform: rotate(-56deg);
+  }
+}
+@keyframes scan {
+  0%,
+  40%,
+  81%,
+  100% {
+    opacity: 0.05;
+  }
+  50%,
+  69% {
+    opacity: 0.75;
+  }
+}
+@keyframes transport {
+  0%,
+  12%,
+  82%,
+  100% {
+    translate: -15px 0;
+  }
+  25%,
+  62% {
+    translate: 11px 0;
+  }
+}
+@keyframes roll {
+  0%,
+  12% {
+    rotate: 0deg;
+  }
+  25%,
+  62% {
+    rotate: 135deg;
+  }
+  82%,
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes pick {
+  0%,
+  28%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  40%,
+  50% {
+    translate: 0 -57px;
+  }
+}
+@keyframes dialogue {
+  0%,
+  6%,
+  100% {
+    opacity: 0.1;
+    translate: 0 7px;
+  }
+  15%,
+  84% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes record {
+  0%,
+  100% {
+    transform: rotate(-44deg);
+  }
+  25%,
+  76% {
+    transform: rotate(-82deg);
+  }
+}
+@keyframes sing {
+  from {
+    opacity: 1;
+  }
+  to {
+    translate: 0 -16px;
+    opacity: 0;
+  }
+}
+@keyframes transmit {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+@keyframes inspect {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  35%,
+  50% {
+    translate: 0 -173px;
+  }
+  63%,
+  82% {
+    translate: 0 -87px;
   }
 }

@@ -1,8 +1,9 @@
+import { memo } from "react";
 // Deterministic, inline paper cutouts. No external textures or sprites.
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const rand = (i: number) =>
   ((Math.imul(i + 1729, 2654435761) ^ ((i * 3571) ** 2)) >>> 0) / 4294967296;
-export function Stock() {
+export const Stock = memo(function Stock() {
   return (
     <svg className="stock" aria-hidden width="0" height="0">
       <defs>
@@ -147,7 +148,7 @@ export function Stock() {
       </defs>
     </svg>
   );
-}
+});
 export function Grain() {
   return (
     <svg aria-hidden className="grain">

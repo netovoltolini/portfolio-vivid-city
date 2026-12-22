@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ArrowLeft, ArrowUpRight, MessageCircle } from "lucide-react";
 import { Grain, Bush, Truck, range } from "./paper";
 import { Robot, type Tech } from "./crew";
@@ -93,11 +94,21 @@ function Monitor({ screen }: { screen: Stop }) {
               strokeWidth="2"
             />
           ))}
+          <rect
+            className="cellScan"
+            x="27"
+            y="43"
+            width="182"
+            height="15"
+            fill="#00ada4"
+            opacity=".65"
+          />
           <path d="M28 106H207" stroke="#ff8145" strokeWidth="11" />
         </g>
       ) : screen === "migration" ? (
         <g>
           <path
+            className="flowLine"
             d="M36 62h177M111 62V31h55M111 62V94h55"
             fill="none"
             strokeDasharray="5 4"
@@ -129,13 +140,22 @@ function Monitor({ screen }: { screen: Stop }) {
                 "translate(" + (i % 2 ? 79 : 23) + " " + (17 + i * 34) + ")"
               }
             >
-              <rect
-                width="139"
-                height="27"
-                rx="9"
-                fill={i % 2 ? "#f59946" : "#42ab97"}
-              />
-              <path d="M12 10h109M12 18h70" stroke="#fff7dc" strokeWidth="4" />
+              <g
+                className="messageLine"
+                style={{ animationDelay: i * 0.87 + "s" }}
+              >
+                <rect
+                  width="139"
+                  height="27"
+                  rx="9"
+                  fill={i % 2 ? "#f59946" : "#42ab97"}
+                />
+                <path
+                  d="M12 10h109M12 18h70"
+                  stroke="#fff7dc"
+                  strokeWidth="4"
+                />
+              </g>
             </g>
           ))}
         </g>
@@ -183,7 +203,7 @@ function Books({ x = 68, y = 333 }: { x?: number; y?: number }) {
     </g>
   );
 }
-function Station({ id }: { id: Stop }) {
+const Station = memo(function Station({ id }: { id: Stop }) {
   const machine = ["toll", "tires", "infra", "openclaw"].includes(id);
   return (
     <svg viewBox="0 0 440 480" className="equipment" aria-hidden>
@@ -192,7 +212,7 @@ function Station({ id }: { id: Stop }) {
         {!machine && <Desk />}
         {id === "toll" ? (
           <g>
-            <g transform="translate(56 208) scale(1.52)">
+            <g transform="translate(18 208) scale(1.52)">
               <Truck />
             </g>
             <path d="M45 410V220H72V410" fill="url(#red)" />
@@ -206,6 +226,7 @@ function Station({ id }: { id: Stop }) {
               />
             </g>
             <circle cx="58" cy="226" r="12" fill="#233758" />
+            <circle className="signal" cx="58" cy="226" r="8" fill="#ff6131" />
           </g>
         ) : id === "maps" ? (
           <g>
@@ -225,11 +246,21 @@ function Station({ id }: { id: Stop }) {
               fill="none"
             />
             <path
+              className="route"
               d="M93 260L192 236L243 163L324 188"
               stroke="#174cad"
               strokeWidth="8"
               strokeDasharray="10 5"
               fill="none"
+            />
+            <circle
+              className="tracker"
+              cx="93"
+              cy="260"
+              r="10"
+              fill="#ff8c28"
+              stroke="#fff"
+              strokeWidth="4"
             />
             {[0, 1].map((i) => (
               <g key={i} className="pin">
@@ -267,28 +298,30 @@ function Station({ id }: { id: Stop }) {
                   ")"
                 }
               >
-                <circle
-                  r="64"
-                  fill="url(#iron)"
-                  stroke="#1a1c2b"
-                  strokeWidth="7"
-                />
-                <circle
-                  r="52"
-                  fill="none"
-                  stroke="#51627b"
-                  strokeWidth="5"
-                  strokeDasharray="7 6"
-                />
-                <circle r="34" fill="url(#cream)" />
-                <circle
-                  r="23"
-                  fill="none"
-                  stroke="#594336"
-                  strokeWidth="7"
-                  strokeDasharray="7 11"
-                />
-                <circle r="11" fill="#233458" />
+                <g className={i === 3 ? "hubcap" : undefined}>
+                  <circle
+                    r="64"
+                    fill="url(#iron)"
+                    stroke="#1a1c2b"
+                    strokeWidth="7"
+                  />
+                  <circle
+                    r="52"
+                    fill="none"
+                    stroke="#51627b"
+                    strokeWidth="5"
+                    strokeDasharray="7 6"
+                  />
+                  <circle r="34" fill="url(#cream)" />
+                  <circle
+                    r="23"
+                    fill="none"
+                    stroke="#594336"
+                    strokeWidth="7"
+                    strokeDasharray="7 11"
+                  />
+                  <circle r="11" fill="#233458" />
+                </g>
               </g>
             ))}
           </g>
@@ -312,6 +345,7 @@ function Station({ id }: { id: Stop }) {
                       r="4"
                       fill="#ffab36"
                       className="led"
+                      style={{ animationDelay: -(n * 0.47 + i * 0.25) + "s" }}
                     />
                   </g>
                 ))}
@@ -359,12 +393,14 @@ function Station({ id }: { id: Stop }) {
               </g>
             ))}
             <g className="file">
-              <path d="M169 271v-59h84v59" fill="#fff7dc" />
-              <path
-                d="M181 221h55m-55 8h41m-41 8h35"
-                stroke="#236871"
-                strokeWidth="4"
-              />
+              <g className="excerpt">
+                <path d="M169 271v-59h84v59" fill="#fff7dc" />
+                <path
+                  d="M181 221h55m-55 8h41m-41 8h35"
+                  stroke="#236871"
+                  strokeWidth="4"
+                />
+              </g>
               <rect
                 x="164"
                 y="252"
@@ -402,21 +438,36 @@ function Station({ id }: { id: Stop }) {
               strokeWidth="8"
             />
             {range(8).map((i) => (
-              <circle key={i} cx={61 + i * 44} cy="343" r="14" fill="#ffe6c6" />
+              <g key={i} transform={"translate(" + (61 + i * 44) + " 343)"}>
+                <circle r="14" fill="#ffe6c6" />
+                <path
+                  className="roller"
+                  d="M-8 0H8"
+                  stroke="#a4683d"
+                  strokeWidth="4"
+                />
+              </g>
             ))}
             <g className="belt">
               {range(3).map((i) => (
                 <g key={i} transform={"translate(" + (54 + i * 118) + " 252)"}>
-                  <rect y="10" width="70" height="48" fill="url(#timber)" />
-                  <rect x="6" width="57" height="44" fill="#fffade" />
-                  <rect
-                    y="17"
-                    width="70"
-                    height="45"
-                    rx="4"
-                    fill="url(#amber)"
-                  />
-                  <rect x="23" y="30" width="27" height="18" fill="#fffcdd" />
+                  <g className={i === 1 ? "liftBox" : undefined}>
+                    <rect y="10" width="70" height="48" fill="url(#timber)" />
+                    <rect x="6" width="57" height="44" fill="#fffade" />
+                    <rect
+                      y="17"
+                      width="70"
+                      height="45"
+                      rx="4"
+                      fill="url(#amber)"
+                    />
+                    <rect x="23" y="30" width="27" height="18" fill="#fffcdd" />
+                    <path
+                      d="M29 35h16m-16 6h10"
+                      stroke="#157883"
+                      strokeWidth="3"
+                    />
+                  </g>
                 </g>
               ))}
             </g>
@@ -463,16 +514,28 @@ function Station({ id }: { id: Stop }) {
               {range(4).map((i) => (
                 <g key={i} transform={"translate(171 " + (164 + i * 28) + ")"}>
                   <circle r="7" fill="#3a927f" />
+                  {id === "practice" && (
+                    <path
+                      className="checkmark"
+                      style={{ animationDelay: i * 0.48 + "s" }}
+                      d="M105 0l6 6 12-14"
+                      fill="none"
+                      stroke="#19916e"
+                      strokeWidth="6"
+                    />
+                  )}
                   <path d="M15 0h82" stroke="#8e8771" strokeWidth="6" />
                 </g>
               ))}
-              <path
-                className="signature"
-                d="M167 298q50-78 19-7t39-14q-8 40 22 12t24-5"
-                fill="none"
-                stroke="#2044a1"
-                strokeWidth="5"
-              />
+              {id === "services" && (
+                <path
+                  className="signature"
+                  d="M167 298q50-78 19-7t39-14q-8 40 22 12t24-5"
+                  fill="none"
+                  stroke="#2044a1"
+                  strokeWidth="5"
+                />
+              )}
             </g>
           </g>
         ) : (
@@ -500,10 +563,11 @@ function Station({ id }: { id: Stop }) {
             )}
           </g>
         )}
+        <Workplace id={id} />
       </g>
     </svg>
   );
-}
+});
 function Backdrop({ room }: { room: Room }) {
   const garage = rooms[room].hub === "smarapd";
   return (
@@ -645,7 +709,6 @@ export function Interior({
             >
               <div className="model">
                 <Station id={id} />
-                <Robot kind={hosts[id]} />
               </div>
               <span>
                 {id === "rag" || id === "openclaw" ? labels[id] : data[id].name}
@@ -666,5 +729,197 @@ export function Interior({
         </a>
       </footer>
     </main>
+  );
+}
+
+// Robot and equipment share one coordinate system. The grip rests at (302,383)
+// in the station, so tools stay in the hand at every viewport size.
+function HandTool({ id }: { id: Stop }) {
+  switch (id) {
+    case "services":
+    case "practice":
+      return (
+        <g
+          transform={
+            id === "practice" ? "rotate(18) scale(1.22)" : "rotate(-5)"
+          }
+        >
+          <path
+            d="M-63 -89L9 12"
+            stroke="#623621"
+            strokeWidth="14"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-63 -89L9 12"
+            stroke="#ffbf28"
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+          <path d="M-69 -87l-5-17 16 11Z" fill="#2a3755" />
+          <path d="M-3 -4l12 16" stroke="#f2695a" strokeWidth="11" />
+        </g>
+      );
+    case "maps":
+      return (
+        <g>
+          <path
+            d="M0 0L-69 -168"
+            stroke="#723221"
+            strokeWidth="8"
+            strokeLinecap="round"
+          />
+          <path d="M0 0L-69 -168" stroke="#ffcf85" strokeWidth="3" />
+          <circle
+            cx="-69"
+            cy="-168"
+            r="10"
+            fill="#fa6147"
+            stroke="#fff1c7"
+            strokeWidth="3"
+          />
+        </g>
+      );
+    case "tires":
+      return (
+        <g transform="rotate(-26)">
+          <path
+            d="M0 5V-49"
+            stroke="#3b5068"
+            strokeWidth="17"
+            strokeLinecap="round"
+          />
+          <path
+            d="M0 5V-49"
+            stroke="#a3c4db"
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-16 -58A17 17 0 1 0 16 -58"
+            fill="none"
+            stroke="#f8f5d6"
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    case "infra":
+    case "rag":
+      return (
+        <g transform="rotate(-17)">
+          <rect
+            x="-13"
+            y="-23"
+            width="24"
+            height="36"
+            rx="5"
+            fill="#1a2d47"
+            stroke="#ffc555"
+            strokeWidth="4"
+          />
+          <path
+            d="M-12 -29L-116 -65V-2L-12 -12Z"
+            fill="#71ffe3"
+            className="scannerLight"
+            opacity=".44"
+          />
+          <rect
+            x="-22"
+            y="-34"
+            width="39"
+            height="24"
+            rx="6"
+            fill="#264558"
+            stroke="#fff5c9"
+            strokeWidth="4"
+          />
+          <path d="M-19 -28v12" stroke="#56ffcf" strokeWidth="6" />
+        </g>
+      );
+    case "audio":
+      return (
+        <g transform="rotate(-32)">
+          <rect
+            x="-9"
+            y="-43"
+            width="18"
+            height="55"
+            rx="6"
+            fill="#244262"
+            stroke="#ffdf9c"
+            strokeWidth="4"
+          />
+          <circle
+            cy="-49"
+            r="19"
+            fill="url(#red)"
+            stroke="#fdf1d8"
+            strokeWidth="4"
+          />
+          <path d="M-17 -44H17M-17 -53H17" stroke="#743522" strokeWidth="4" />
+          <path
+            className="soundRings"
+            d="M-23 -70q23 -23 46 0M-35 -80q35 -36 70 0"
+            fill="none"
+            stroke="#ffe769"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+function Workplace({ id }: { id: Stop }) {
+  const consolePanel = [
+    "toll",
+    "totals",
+    "openclaw",
+    "tutor",
+    "migration",
+  ].includes(id);
+  return (
+    <>
+      {consolePanel && (
+        <g transform="translate(225 386)">
+          <path d="M17 12v37h53V12" fill="#143655" />
+          <rect
+            width="98"
+            height="31"
+            rx="6"
+            fill="url(#iron)"
+            stroke="#f7d28e"
+            strokeWidth="4"
+          />
+          <rect
+            className="keycap"
+            x="61"
+            y="-9"
+            width="29"
+            height="14"
+            rx="6"
+            fill="url(#red)"
+          />
+          {[0, 1, 2].map((i) => (
+            <circle
+              key={i}
+              className="led"
+              style={{ animationDelay: -i * 0.47 + "s" }}
+              cx={13 + 16 * i}
+              cy="15"
+              r="5"
+              fill="#58eacc"
+            />
+          ))}
+        </g>
+      )}
+      <g transform="translate(287 287)">
+        <g className="worker">
+          <Robot kind={hosts[id]} tool={<HandTool id={id} />} />
+        </g>
+      </g>
+    </>
   );
 }

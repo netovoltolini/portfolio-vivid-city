@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { memo, useId, useRef, type ReactNode } from "react";
 import { MessageCircle } from "lucide-react";
 
 export function crew(pt: boolean) {
@@ -81,7 +81,9 @@ const palette = {
   ts: ["#7bdfff", "#187ee0", "#133a90"],
 };
 type Kind = Tech | "guide";
-export function Robot({ kind }: { kind: Kind }) {
+export function Robot({ kind, tool }: { kind: Kind; tool?: ReactNode }) {
+  const working = tool !== undefined;
+  const Canvas = working ? "g" : "svg";
   const uid = useId(),
     paint = (id: string) => "url(#" + uid + id + ")";
   const [light, mid, dark] = palette[kind];
@@ -95,9 +97,9 @@ export function Robot({ kind }: { kind: Kind }) {
     paper = paint("paper"),
     ink = paint("ink");
   return (
-    <svg
+    <Canvas
       className={"robot robot-" + kind}
-      viewBox="0 0 152 165"
+      viewBox={working ? undefined : "0 0 152 165"}
       aria-hidden="true"
     >
       <defs>
@@ -143,7 +145,7 @@ export function Robot({ kind }: { kind: Kind }) {
         />
       )}
       <g className="motion">
-        <g filter={paint("grain")}>
+        <g filter={working ? undefined : paint("grain")}>
           {[-1, 1].map((side) => (
             <g key={side} transform={"translate(" + (75 + side * 19) + " 0)"}>
               <path d="M-9 120h18v24h-18z" fill={dark} />
@@ -162,13 +164,17 @@ export function Robot({ kind }: { kind: Kind }) {
               <g
                 className={side === 1 ? "arm" : "leftArm"}
                 transform={
-                  claw
-                    ? "rotate(-76)"
-                    : chain
-                      ? "rotate(-120)"
-                      : guide && side === 1
-                        ? "rotate(-86)"
-                        : "rotate(-7)"
+                  working
+                    ? side === -1
+                      ? "rotate(-58)"
+                      : "rotate(-12)"
+                    : claw
+                      ? "rotate(-76)"
+                      : chain
+                        ? "rotate(-120)"
+                        : guide && side === 1
+                          ? "rotate(-86)"
+                          : "rotate(-7)"
                 }
               >
                 <circle r="11" fill={dark} />
@@ -194,7 +200,12 @@ export function Robot({ kind }: { kind: Kind }) {
                     fill="none"
                   />
                 )}
-                {cpp && side === 1 && (
+                {working && side === -1 && (
+                  <g transform="translate(19 27) rotate(58) scale(-1 1)">
+                    {tool}
+                  </g>
+                )}
+                {cpp && side === 1 && !working && (
                   <path
                     d="M19 29l18-21m-5-7a8 8 0 1 0 11 10"
                     stroke="#d8ecf6"
@@ -407,10 +418,10 @@ export function Robot({ kind }: { kind: Kind }) {
           </g>
         </g>
       </g>
-    </svg>
+    </Canvas>
   );
 }
-export function Plaza({ pt }: { pt: boolean }) {
+export const Plaza = memo(function Plaza({ pt }: { pt: boolean }) {
   const bots = crew(pt);
   const tree = useRef<HTMLButtonElement>(null);
   function bloom() {
@@ -476,4 +487,4 @@ export function Plaza({ pt }: { pt: boolean }) {
       </a>
     </>
   );
-}
+});

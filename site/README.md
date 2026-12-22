@@ -23,7 +23,7 @@ O blog fica para a primeira atualização.
 
 ## Cidade e histórias
 
-A praça é construída em app/square.tsx. As formas de papel compartilhadas estão em app/paper.tsx, os robôs em app/crew.tsx e os interiores em app/rooms.tsx. O sol alterna dia e noite, as nuvens acionam uma chuva de verão e o ipê solta pétalas. Clicar na fachada entra no edifício. Esc fecha primeiro o caso e depois volta à praça.
+A praça é construída em app/square.tsx. As formas de papel compartilhadas estão em app/paper.tsx, os robôs em app/crew.tsx e os interiores em app/rooms.tsx. O sol alterna dia e noite, as nuvens flutuam e o ipê solta pétalas. Ao clicar na fachada, a câmera atravessa a porta. Cada robô trabalha junto ao equipamento de seu projeto. Use o botão de pausa para interromper os movimentos contínuos e entrar sem zoom. A preferência de movimento reduzido do sistema também desliga a animação. Esc fecha primeiro o caso e depois volta à praça.
 
 | Ambiente | Link | Objetos |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ A praça é construída em app/square.tsx. As formas de papel compartilhadas est
 | Sala de estudos | #city/aprende/study | Tutor, microfone e provas |
 | Servidores | #city/aprende/systems | Fluxos e infraestrutura |
 
-O histórico é local. A tag praca-original marca o commit 89ed0a4, anterior à reconstrução. Para comparar sem tocar na versão atual, execute na raiz do repositório `git worktree add --detach ../portfolio-original praca-original` e inicie a cópia em outra porta a partir de site. A branch cidade-interativa contém a nova versão.
+O histórico é local. A tag praca-original marca o commit 89ed0a4, anterior à reconstrução. Para comparar sem tocar na versão atual, execute na raiz do repositório `git worktree add --detach ../portfolio-original praca-original` e inicie a cópia em outra porta a partir de site. A branch cidade-interativa contém a nova versão. Para voltar ao ponto imediatamente anterior às animações contínuas e à câmera pelas portas, use a tag cidade-antes-do-movimento (a673fd2) como referência em um novo worktree.
 
 Os seis robôs abrem perfis técnicos em #city/cpp, #city/sql, #city/chain, #city/vector, #city/claw e #city/ts. O catálogo de dez histórias fica em app/stories.ts e a navegação em app/district.tsx. As páginas dos robôs e histórias são separadas do índice do guia. Uma alteração nas histórias não as aprova automaticamente para o guia.
 

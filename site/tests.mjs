@@ -110,9 +110,32 @@ try {
       },
     })) {
       await click(".place." + hub);
-      await p.locator(".hall").waitFor();
+      if (width >= 500) {
+        await p.waitForSelector(".scene[data-moving=" + hub + "]");
+        const entering = p.locator(".interior[data-entering]");
+        assert(
+          await entering.evaluate(
+            (el) =>
+              el.inert &&
+              el
+                .getAnimations()
+                .some((a) => a.effect.getKeyframes().some((f) => f.clipPath)),
+          ),
+        );
+      }
+      await p.locator(".interior:not([data-entering]) .hall").waitFor();
       for (const [room, stops] of Object.entries(rooms)) {
         await click('.floors a[href$="/' + room + '"]');
+        await p.locator(".station." + stops[0] + "Stop .worker").waitFor();
+        assert.equal(await p.locator(".station .worker").count(), stops.length);
+        const working = await p
+          .locator(".worker .leftArm")
+          .evaluateAll((arms) =>
+            arms.every((arm) =>
+              arm.getAnimations().some((a) => a.playState === "running"),
+            ),
+          );
+        assert.equal(working, width >= 500);
         for (const id of stops) {
           const target = p.locator(".station." + id + "Stop");
           if (width < 500) await target.tap();

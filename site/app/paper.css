@@ -1,0 +1,314 @@
+.stock {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.skyline,
+.scenery,
+.grain,
+.drops {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.skyline {
+  background: linear-gradient(167deg, #ffe9c8 0%, #ffefd8 36%, #ffc790 78%);
+  isolation: isolate;
+}
+.skyline:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    #85638a 0%,
+    #23426d 48%,
+    #081a3e 100%
+  );
+  transition: opacity 0.8s;
+}
+.night:before {
+  opacity: 1;
+}
+.scene .intro {
+  pointer-events: none;
+  transition: color 0.6s;
+}
+.scene:has(.night) .intro {
+  color: #fff5d9;
+}
+.scene:has(.night) .intro span,
+.scene:has(.night) .intro b {
+  color: #ffb54b;
+}
+.scenery {
+  overflow: visible;
+}
+.grain {
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+  z-index: 1;
+}
+.scenery .garageArt,
+.scenery .libraryArt,
+.crown {
+  filter: drop-shadow(7px 9px 4px #46271455);
+}
+.glow,
+.beam {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.scene:has(.smarapd:is(:hover, :focus-visible)) .beam,
+.scene:has(.place:is(:hover, :focus-visible)) .glow,
+.night .glow,
+.night .beam,
+.rain .glow {
+  opacity: 1;
+}
+.truckArt,
+.door,
+.glass,
+.crown,
+.bookSign,
+.distance {
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.28, 1),
+    opacity 0.6s,
+    filter 0.65s;
+}
+.truckArt {
+  transform-origin: 100px 140px;
+}
+.scene:has(.smarapd:is(:hover, :focus-visible)) .truckArt {
+  transform: translate(25px, 16px) scale(1.1);
+}
+.scene:has(.aprende:is(:hover, :focus-visible)) .door {
+  transform: translateX(-84px);
+}
+.scene:has(.aprende:is(:hover, :focus-visible)) .bookSign {
+  filter: drop-shadow(0 0 8px #fb3);
+}
+.scene:has(.aprende:is(:hover, :focus-visible)) .glass,
+.night .glass {
+  opacity: 0.48;
+}
+.scene:has(.bloom:is(:hover, :focus-visible)) .crown {
+  transform: rotate(2.8deg);
+}
+.night .distance {
+  filter: brightness(0.56) saturate(0.82);
+}
+.night .scenery {
+  filter: brightness(0.85) hue-rotate(-8deg);
+}
+.night .buildings {
+  filter: drop-shadow(0 0 20px #ffbe767a);
+}
+.skyline button {
+  position: absolute;
+  padding: 0;
+  display: block;
+  border-radius: 50%;
+  pointer-events: auto;
+  background: none;
+  min-width: 42px;
+  min-height: 42px;
+}
+.skyline .sun {
+  width: min(7.5vw, 12cqh);
+  aspect-ratio: 1;
+  left: 79%;
+  top: 3%;
+  transition: transform 0.6s;
+}
+.sun i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd255, #ffac06 58%, #f39108);
+  box-shadow:
+    inset 1px 2px 0 #ffe59c,
+    2px 4px 0 #d27912,
+    6px 9px 8px #63361a54;
+  transition: background 0.6s;
+}
+.sun:hover {
+  transform: translateY(-4%) rotate(-25deg) scale(1.09);
+}
+.night .sun i {
+  background:
+    radial-gradient(circle at 65% 68%, #e9d7b6 10%, transparent 11%),
+    radial-gradient(circle at 26% 40%, #ead8b6 8%, transparent 9%), #fff6c9;
+  box-shadow:
+    0 0 36px #fff9c7,
+    2px 5px #ba997b;
+}
+.cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(4px 6px 2px #84593763);
+}
+.cloud0 {
+  top: 4%;
+  left: 14%;
+  width: 12%;
+}
+.cloud1 {
+  top: 18%;
+  left: 76%;
+  width: 10%;
+}
+.cloud:is(:hover, :focus-visible) svg {
+  animation: drift 1.8s ease;
+}
+.rain .cloud svg {
+  filter: drop-shadow(3px 5px 3px #6f615250) saturate(0.15) brightness(0.8);
+}
+.birds {
+  position: absolute;
+  left: 70%;
+  top: 5%;
+  width: 8%;
+  height: 8%;
+}
+.birds i {
+  position: absolute;
+  display: block;
+  width: 32%;
+  height: 49%;
+  background: var(--ink);
+  clip-path: polygon(
+    0 3%,
+    44% 17%,
+    64% 45%,
+    100% 47%,
+    73% 58%,
+    30% 98%,
+    51% 54%
+  );
+  transform: rotate(10deg);
+}
+.birds i:nth-child(2) {
+  left: 46%;
+  top: -55%;
+}
+.birds i:nth-child(3) {
+  left: 60%;
+  top: 63%;
+  width: 24%;
+}
+.night .birds i {
+  background: #fff3d3;
+}
+.skyline:has(.sun:hover) .birds {
+  animation: flight 2s ease;
+}
+.drops i {
+  position: absolute;
+  top: -4%;
+  height: 25px;
+  width: 2px;
+  background: #87bde9;
+  border-radius: 20px;
+  animation: shower 1.3s linear infinite;
+}
+@keyframes shower {
+  from {
+    transform: skew(-12deg);
+  }
+  to {
+    transform: translate(-10vw, 105cqh) skew(-12deg);
+  }
+}
+@keyframes drift {
+  40% {
+    transform: translate(-12%, 5%);
+  }
+  75% {
+    transform: translate(4%, -4%);
+  }
+}
+@keyframes flight {
+  45% {
+    transform: translate(-5vw, -3vh);
+  }
+  75% {
+    transform: translate(-1vw, 1vh);
+  }
+}
+.scene .place {
+  top: 34%;
+  height: 40%;
+  width: 31%;
+}
+.scene .place.smarapd {
+  left: 0;
+}
+.scene .place.aprende {
+  right: 0;
+}
+.scene .bloom,
+.scene .bloom:hover {
+  background: none;
+  padding: 0;
+  position: absolute;
+  z-index: 1;
+  display: block;
+}
+.scene .bloom {
+  top: 39%;
+  height: 25%;
+}
+.scene .chain {
+  left: 93%;
+}
+@media (max-width: 740px) {
+  .scene .place {
+    top: 50%;
+    height: 26%;
+    width: 42%;
+  }
+  .scene .chain {
+    left: 86%;
+  }
+  .scene .bloom {
+    top: 56%;
+    height: 13%;
+  }
+  .skyline .sun {
+    left: 79%;
+    top: 3%;
+    width: 13vw;
+  }
+  .cloud0 {
+    top: 3%;
+    left: 6%;
+    width: 25%;
+  }
+  .cloud1 {
+    top: 30%;
+    left: 56%;
+    width: 17%;
+  }
+  .birds {
+    left: 58%;
+    width: 15%;
+    height: 4%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drops i {
+    top: 44%;
+    opacity: 0.3;
+  }
+  .skyline button:hover {
+    transform: none;
+  }
+}

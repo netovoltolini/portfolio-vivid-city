@@ -26,7 +26,7 @@ try {
     await p.goto(url + (lang === "pt" ? "/pt" : ""), {
       waitUntil: "networkidle",
     });
-    await p.locator("img").evaluate((i) => i.decode());
+    await p.locator(".scenery").waitFor(); assert.equal(await p.locator(".scene img,.scene image").count(),0);await click(".sun");await p.locator(".skyline.night").waitFor();await click(".cloud0");await p.locator(".skyline.rain").waitFor();await click(".cloud0");await click(".sun");await p.waitForTimeout(900);
     await p.screenshot({ path: "../preview-" + width + ".jpg", quality: 85 });
     assert(
       await p.evaluate(
@@ -147,3 +147,4 @@ try {
 } finally {
   await browser.close();
 }
+

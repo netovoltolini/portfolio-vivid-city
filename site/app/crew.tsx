@@ -412,7 +412,7 @@ export function Robot({ kind }: { kind: Kind }) {
 }
 export function Plaza({ pt }: { pt: boolean }) {
   const bots = crew(pt);
-  const tree = useRef<HTMLDivElement>(null);
+  const tree = useRef<HTMLButtonElement>(null);
   function bloom() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     tree.current?.getAnimations({ subtree: true }).forEach((a) => a.cancel());
@@ -438,19 +438,20 @@ export function Plaza({ pt }: { pt: boolean }) {
   }
   return (
     <>
-      <div ref={tree} className="bloom" aria-hidden onPointerEnter={bloom}>
+      <button
+        ref={tree}
+        className="bloom"
+        aria-label={pt ? "Soltar pétalas do ipê" : "Scatter blossom petals"}
+        onPointerEnter={bloom}
+        onClick={bloom}
+      >
         {Array.from({ length: 14 }, (_, i) => (
           <i
             key={i}
             style={{ left: ((i * 47) % 100) + "%", top: ((i * 29) % 75) + "%" }}
           />
         ))}
-      </div>
-      <div aria-hidden className="lights">
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} />
-        ))}
-      </div>
+      </button>
       {team.map((id) => (
         <a
           key={id}

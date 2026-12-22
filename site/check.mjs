@@ -13,15 +13,15 @@ try {
     p.on("pageerror", console.error);
     await p.goto(base + "/pt");
     await p.waitForSelector(".resident");
-    await p.locator("img").evaluate((i) => i.decode());
+    await p.locator(".scenery").waitFor();
     await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: "../previas/v2-" + width + ".jpg", quality: 89 });
+    await p.screenshot({ path: "../previas/v3-" + width + ".jpg", quality: 89 });
     if (width === 1366 || width === 390)
       for (const key of ["smarapd", "aprende", "sql", "toll"]) {
         await p.goto(base + "/pt#city/" + key);
         await p.waitForTimeout(550);
         await p.screenshot({
-          path: "../previas/v2-" + width + key + ".jpg",
+          path: "../previas/v3-" + width + key + ".jpg",
           quality: 80,
         });
       }
@@ -30,4 +30,5 @@ try {
 } finally {
   await browser.close();
 }
+
 

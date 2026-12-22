@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { getImageProps } from "next/image";
+import { Square } from "./square";
+import "./paper.css";
 import {
   Map,
   Rows3,
@@ -100,15 +101,6 @@ export default function Portfolio({ pt = false }) {
       setBusy(false);
     }
   }
-  const art = (src: string) =>
-    getImageProps({
-      src,
-      alt: "",
-      fill: true,
-      sizes: "100vw",
-      loading: "eager",
-      fetchPriority: "high",
-    }).props;
   const guide = t("Ask the guide", "Fale com o guia");
   const tabs = (
     <div className="tabs">
@@ -264,14 +256,7 @@ export default function Portfolio({ pt = false }) {
       {!list ? (
         <main className="city">
           <div className="scene">
-            <picture>
-              <source
-                media="(max-width:740px)"
-                sizes="100vw"
-                srcSet={art("/plaza-phone.png").srcSet}
-              />
-              <img {...art("/plaza.png")} />
-            </picture>
+            <Square pt={pt} />
             <div className="intro">{title}</div>
             {(["smarapd", "aprende"] as const).map((id) => (
               <a key={id} href={link(id)} className={"place " + id}>

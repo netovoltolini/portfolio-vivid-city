@@ -90,8 +90,9 @@ export function useDoorway() {
         transform: `translate(${dx}px,${dy}px) scale(${depth})`,
       });
     }
+    const duration = 1420;
     const timing: KeyframeAnimationOptions = {
-      duration: 1420,
+      duration,
       easing: "cubic-bezier(.36,0,.39,1)",
       fill: "both",
     };
@@ -106,12 +107,49 @@ export function useDoorway() {
     function stop(e: KeyboardEvent) {
       if (e.key === "Escape") setEntry(undefined);
     }
-    through.onfinish = finish;
+    // Hold the camera and set pieces on the same playhead. Expensive first
+    // paints must not skip the doorway on slower devices.
+    const props = scene.querySelectorAll(
+      garage ? ".garageArt .truckArt, .loadingBay" : ".libraryArt .door",
+    );
+    const controls = interior.querySelectorAll(
+      ".floorNav, footer, .station span",
+    );
+    const timeline = [
+      zoom,
+      through,
+      push,
+      ...Array.from(props).flatMap((el) =>
+        el.getAnimations().filter((a) => a instanceof CSSTransition),
+      ),
+      ...Array.from(controls).flatMap((el) =>
+        el
+          .getAnimations()
+          .filter(
+            (a) =>
+              a instanceof CSSAnimation && a.animationName === "revealControls",
+          ),
+      ),
+    ];
+    for (const animation of timeline) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    let time = 0,
+      last = performance.now();
+    function advance(now: number) {
+      time = Math.min(duration, time + Math.max(0, Math.min(now - last, 45)));
+      last = now;
+      for (const animation of timeline) animation.currentTime = time;
+      if (time < duration) frameId = requestAnimationFrame(advance);
+      else finish();
+    }
+    let frameId = requestAnimationFrame(advance);
     window.addEventListener("keydown", stop);
     window.addEventListener("resize", finish);
     return () => {
-      through.onfinish = null;
-      [zoom, through, push].forEach((a) => a.cancel());
+      cancelAnimationFrame(frameId);
+      timeline.forEach((a) => a.cancel());
       window.removeEventListener("keydown", stop);
       window.removeEventListener("resize", finish);
     };

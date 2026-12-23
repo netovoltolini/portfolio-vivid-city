@@ -23,7 +23,7 @@ O blog fica para a primeira atualização.
 
 ## Cidade e histórias
 
-A praça é construída em app/square.tsx. As formas de papel compartilhadas estão em app/paper.tsx, os robôs em app/crew.tsx e os interiores em app/rooms.tsx. O sol alterna dia e noite, as nuvens flutuam e o ipê solta pétalas. Ao clicar na fachada, a câmera atravessa a porta. Cada robô trabalha junto ao equipamento de seu projeto. Use o botão de pausa para interromper os movimentos contínuos e entrar sem zoom. A preferência de movimento reduzido do sistema também desliga a animação. Esc fecha primeiro o caso e depois volta à praça.
+A praça é construída em app/square.tsx. As formas de papel compartilhadas estão em app/paper.tsx, os robôs em app/crew.tsx e os interiores em app/rooms.tsx. O sol alterna dia e noite, as nuvens flutuam e o ipê solta pétalas. Ao clicar na fachada, a câmera atravessa a porta. Cada robô trabalha junto ao equipamento de seu projeto. Use o botão de pausa para interromper os movimentos contínuos e entrar sem zoom. Na primeira visita, o site respeita a preferência de movimento reduzido do sistema. O botão Ativar animações permite escolher o movimento completo mesmo nesse caso. A escolha fica salva neste navegador para os dois idiomas. Esc fecha primeiro o caso e depois volta à praça.
 
 | Ambiente | Link | Objetos |
 | --- | --- | --- |

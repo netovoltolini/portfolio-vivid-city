@@ -313,7 +313,7 @@
 .roller {
   transform-origin: 0 0;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen {
   .worker .head {
     animation: supervise var(--cycle) var(--phase) ease-in-out infinite;
   }

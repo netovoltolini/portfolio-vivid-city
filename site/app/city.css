@@ -169,15 +169,11 @@
   .head {
   transform: rotate(9deg);
 }
-:is(.resident:not(.chain), .bot, .directory a, .cards a):is(
-    :hover,
-    :focus-visible
-  )
-  .motion {
+:is(.directory a, .cards a):is(:hover, :focus-visible) .motion {
   animation: hop 0.68s both;
 }
-:is(.resident, .bot):is(:hover, :focus-visible) .ground {
-  animation: shade 0.68s;
+[data-bounce] .ground {
+  animation: shade 0.82s;
 }
 :is(.bot, .claw, .cpp, .ts):is(:hover, :focus-visible) .arm {
   animation: wave 0.42s 2 ease-in-out;
@@ -185,21 +181,57 @@
 .claw:is(:hover, :focus-visible) .leftArm {
   animation: wave 0.42s 0.13s 2 ease-in-out;
 }
-.chain:is(:hover, :focus-visible) .rig {
-  animation: swing 1.36s ease-in-out;
+
+.scene .rig,
+.scene .acrobat {
+  width: 100%;
+  pointer-events: none;
+  transform-origin: 50% 93%;
 }
+.scene .bot .rig {
+  flex: none;
+}
+.scene .chain .rig {
+  transform-origin: 50% -75%;
+}
+.scene [data-bounce] .acrobat {
+  animation: hop 0.82s both;
+}
+.scene .chain[data-bounce] .acrobat {
+  animation:
+    hop 0.82s both,
+    swing 0.82s both;
+}
+.scene .resident .robot,
+.scene .bot .robot {
+  filter: none;
+}
+.scene .motion > g {
+  filter: none;
+}
+.worker .motion,
+.directory .motion,
+.cards .motion {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+}
+.station:is(:hover, :focus-visible) .worker .motion {
+  animation: hop 0.82s both;
+}
+
 :is(.sql, .vector):is(:hover, :focus-visible) .drawers {
   transform: translate(5px, -10px) rotate(4deg);
 }
 @keyframes swing {
-  20% {
-    transform: rotate(11deg);
+  0%,
+  100% {
+    rotate: 0deg;
   }
-  49% {
-    transform: rotate(-13deg);
+  42% {
+    rotate: 14deg;
   }
-  74% {
-    transform: rotate(3deg);
+  72% {
+    rotate: -7deg;
   }
 }
 @keyframes wave {
@@ -210,25 +242,22 @@
 @keyframes hop {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1) rotate(0deg);
   }
-  14% {
-    transform: scale(1.05, 0.87);
+  12% {
+    transform: translateY(1%) scale(1.08, 0.85) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.4, 1);
   }
-  29% {
-    transform: translateY(-32px) rotate(-4deg);
+  44% {
+    transform: translateY(-35%) scale(0.97, 1.04) rotate(5deg);
+    animation-timing-function: cubic-bezier(0.56, 0, 0.88, 0.55);
   }
-  45% {
-    transform: translateY(-40px) rotate(3deg);
+  72% {
+    transform: translateY(1%) scale(1.09, 0.86) rotate(-2deg);
+    animation-timing-function: ease-out;
   }
-  62% {
-    transform: translateY(-27px) rotate(5deg);
-  }
-  78% {
-    transform: scale(1.04, 0.91);
-  }
-  90% {
-    transform: translateY(-4px);
+  85% {
+    transform: translateY(-5%) scale(0.99, 1.02) rotate(1deg);
   }
 }
 @keyframes blink {
@@ -533,8 +562,8 @@ article .bar {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .robot .head,
-  .robot .drawers {
+  html:not([data-motion="on"]) .robot .head,
+  html:not([data-motion="on"]) .robot .drawers {
     transform: none !important;
   }
 }
@@ -628,7 +657,7 @@ article h2:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .resident:is(:hover, :focus-visible) .drawers {
+  html:not([data-motion="on"]) .resident:is(:hover, :focus-visible) .drawers {
     transform: none;
   }
 }

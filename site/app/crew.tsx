@@ -423,9 +423,23 @@ export function Robot({ kind, tool }: { kind: Kind; tool?: ReactNode }) {
 }
 export const Plaza = memo(function Plaza({ pt }: { pt: boolean }) {
   const bots = crew(pt);
+  // Keep the hit area still and finish the landing even if the pointer leaves.
+  function jump(event: React.SyntheticEvent<HTMLAnchorElement>) {
+    if (document.documentElement.dataset.motion !== "on") return;
+    event.currentTarget.dataset.bounce = "true";
+  }
+  function land(event: React.AnimationEvent<HTMLAnchorElement>) {
+    if (event.animationName === "hop")
+      delete event.currentTarget.dataset.bounce;
+  }
+  const reaction = {
+    onPointerEnter: jump,
+    onFocus: jump,
+    onAnimationEnd: land,
+  };
   const tree = useRef<HTMLButtonElement>(null);
   function bloom() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.documentElement.dataset.motion !== "on") return;
     tree.current?.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     tree.current?.querySelectorAll("i").forEach((p, i) =>
       p.animate(
@@ -467,19 +481,26 @@ export const Plaza = memo(function Plaza({ pt }: { pt: boolean }) {
         <a
           key={id}
           className={"resident " + id}
+          {...reaction}
           href={"#city/" + id}
           aria-label={bots[id].name + " · " + bots[id].tag}
         >
           <div className="rig">
             {id === "chain" && <div className="rope" />}
-            <Robot kind={id} />
+            <div className="acrobat">
+              <Robot kind={id} />
+            </div>
           </div>
           <span>{bots[id].name}</span>
           <em>{bots[id].tag}</em>
         </a>
       ))}
-      <a className="bot" href="#city/guide">
-        <Robot kind="guide" />
+      <a className="bot" href="#city/guide" {...reaction}>
+        <div className="rig">
+          <div className="acrobat">
+            <Robot kind="guide" />
+          </div>
+        </div>
         <span>
           <MessageCircle />
           {pt ? "Fale com o guia" : "Ask the guide"}

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Interior, rooms, roomIds, roomFor, type Room } from "./rooms";
 import "./rooms.css";
 import { Stock } from "./paper";
+import { useCityMotion } from "./motion";
 import { useDoorway } from "./doorway";
 import { Square } from "./square";
 import "./paper.css";
@@ -36,7 +37,10 @@ export default function Portfolio({ pt = false }) {
   const lang = pt ? "pt" : "en",
     t = (en: string, br: string) => (pt ? br : en),
     labels = names[lang];
-  const [paused, pause] = useState(false);
+  const { paused, toggle } = useCityMotion();
+  const motionLabel = paused
+    ? t("Enable animations", "Ativar animações")
+    : t("Pause animations", "Pausar animações");
   const [night, dusk] = useState(false);
   const { approaching, enter, setEntry } = useDoorway();
   const [list, setList] = useState(false),
@@ -301,20 +305,19 @@ export default function Portfolio({ pt = false }) {
         <button
           type="button"
           className="motionToggle"
-          aria-label={
-            paused
-              ? t("Resume animation", "Retomar animações")
-              : t("Pause animation", "Pausar animações")
-          }
-          title={
-            paused
-              ? t("Resume animation", "Retomar animações")
-              : t("Pause animation", "Pausar animações")
-          }
+          aria-label={motionLabel}
+          title={motionLabel}
           data-paused={paused}
-          onClick={() => pause(!paused)}
+          onClick={toggle}
         >
-          {paused ? <Play /> : <Pause />}
+          {paused ? (
+            <>
+              <Play />
+              <span>{motionLabel}</span>
+            </>
+          ) : (
+            <Pause />
+          )}
         </button>
       )}
       {displayedRoom && (

@@ -434,16 +434,6 @@ function Scenery({ mobile: m }: { mobile: boolean }) {
       >
         <Ipe />
       </g>
-      {range(42).map((i) => (
-        <ellipse
-          key={i}
-          cx={w / 2 + rand(i) * 357 - 184}
-          cy={y + 41 + rand(i + 82) * 33}
-          fill={i % 2 ? "#ea5778" : "#fc91a4"}
-          rx="6"
-          ry="2.5"
-        />
-      ))}
       {[false, true].map((right) => (
         <g
           key={String(right)}
@@ -561,22 +551,30 @@ export function Square({
             <i key={i} />
           ))}
         </div>
-        <Street mobile={mobile} />
+        <div className="paperSet">
+          <Street mobile={mobile} />
+          <Grain />
+        </div>
         <div className="petals" aria-hidden>
-          {range(17).map((i) => (
-            <i
-              key={i}
-              style={{
-                left: rand(i + 42) * 88 + 4 + "%",
-                top: rand(i + 15) * 24 + "%",
-                animationDelay: -(i * 1.77) + "s",
-                animationDuration: 6 + rand(i + 4) * 5 + "s",
-              }}
-            />
-          ))}
+          {range(30).map((i) => {
+            const cycle = 7.3 + rand(83 + i) * 4.2;
+            return (
+              <i
+                key={i}
+                style={{
+                  left: rand(i + 42) * 91 + 4 + "%",
+                  height: 82 + rand(i + 35) * 18 + "%",
+                  bottom: rand(i + 90) * 13 + "%",
+                  animationDelay: -((i * 0.618) % 1) * cycle + "s",
+                  animationDuration: cycle + "s",
+                }}
+              >
+                <b />
+              </i>
+            );
+          })}
         </div>
       </div>
-      <Grain />
     </>
   );
 }

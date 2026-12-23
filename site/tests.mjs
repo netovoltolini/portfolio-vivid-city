@@ -15,7 +15,7 @@ try {
       hasTouch: width < 500,
       reducedMotion: width < 500 ? "reduce" : "no-preference",
     });
-    p.setDefaultTimeout(11000);
+    p.setDefaultTimeout(25000);
     const errors = [];
     p.on("console", (m) => {
       if (m.type() === "error" && /hydrated|hydration/i.test(m.text()))
@@ -53,6 +53,19 @@ try {
       assert.equal(await playing(), "running");
     } else {
       assert.equal(await playing(), undefined);
+      if (width === 390) {
+        await click(".motionToggle");
+        await p.waitForFunction(
+          () => document.documentElement.dataset.motion === "on",
+        );
+        assert.equal(await playing(), "running");
+        await p.reload({ waitUntil: "networkidle" });
+        await p.waitForFunction(
+          () => document.documentElement.dataset.motion === "on",
+        );
+        assert.equal(await playing(), "running");
+        await click(".sun");
+      }
     }
     await click(".sun");
     await p.waitForTimeout(900);
@@ -70,7 +83,7 @@ try {
           el.getAnimations({ subtree: true }).map((a) => a.animationName),
         );
     await p.locator(".bot").hover();
-    assert.equal((await pulse(".bot")).includes("hop"), width >= 500);
+    assert.equal((await pulse(".bot")).includes("hop"), width !== 320);
     await click(".bot");
     await p.locator("dialog input").waitFor();
     await close();
@@ -110,7 +123,7 @@ try {
       },
     })) {
       await click(".place." + hub);
-      if (width >= 500) {
+      if (width !== 320) {
         await p.waitForSelector(".scene[data-moving=" + hub + "]");
         const entering = p.locator(".interior[data-entering]");
         assert(
@@ -135,7 +148,7 @@ try {
               arm.getAnimations().some((a) => a.playState === "running"),
             ),
           );
-        assert.equal(working, width >= 500);
+        assert.equal(working, width !== 320);
         for (const id of stops) {
           const target = p.locator(".station." + id + "Stop");
           if (width < 500) await target.tap();

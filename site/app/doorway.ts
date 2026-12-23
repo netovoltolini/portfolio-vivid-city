@@ -16,8 +16,7 @@ export function useDoorway() {
       event.ctrlKey ||
       event.metaKey ||
       event.shiftKey ||
-      event.altKey ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
+      event.altKey
     )
       return;
     event.preventDefault();
@@ -49,15 +48,20 @@ export function useDoorway() {
     // Project the measured door and the hall together. The hall advances more
     // slowly than the jambs, so the walls pass the viewer on either side.
     const garage = hub === "smarapd";
-    for (const [offset, scale, pan, open, depth] of [
-      [0, 1, 0, 0, 0.32],
-      [0.23, 1.32, 0.11, 0, 0.35],
-      [0.45, 2.3, 0.48, 0.64, 0.52],
-      [0.63, 3.5, 0.85, 1, 0.8],
-      [0.79, fill * 0.76, 1, 1, 1.12],
-      [0.9, fill, 1, 1, 1.42],
-      [1, fill, 1, 1, 1],
-    ]) {
+    // Zoom logarithmically so the smaller library entrance doesn't produce
+    // a sudden burst of speed near the threshold.
+    const ramp = (v: number) => {
+      const t = Math.min(1, Math.max(0, v));
+      return t * t * (3 - 2 * t);
+    };
+    for (let i = 0; i <= 72; i++) {
+      const offset = i / 72;
+      const advance = ramp(offset / 0.9);
+      const scale = Math.pow(fill, advance * (0.58 + 0.42 * advance));
+      const pan = ramp(offset / 0.77);
+      const open = ramp((offset - 0.18) / 0.29);
+      const settle = ramp((offset - 0.81) / 0.19);
+      const depth = 0.32 + 0.98 * ramp((offset - 0.18) / 0.71) - 0.3 * settle;
       const cx = Math.max(
         w - (w - x) * scale,
         Math.min(x * scale, x + (w / 2 - x) * pan),
@@ -82,18 +86,17 @@ export function useDoorway() {
             : `inset(${top}px ${room.width - left - width}px ${room.height - top - height}px ${left}px)`,
       });
       const dx =
-        offset === 1 ? 0 : cx + frame.left - stage.left - stage.width / 2;
-      const dy =
-        offset === 1 ? 0 : cy + frame.top - stage.top - stage.height / 2;
+        (1 - settle) * (cx + frame.left - stage.left - stage.width / 2);
+      const dy = (1 - settle) * (cy + frame.top - stage.top - stage.height / 2);
       background.push({
         offset,
         transform: `translate(${dx}px,${dy}px) scale(${depth})`,
       });
     }
-    const duration = 1420;
+    const duration = 1650;
     const timing: KeyframeAnimationOptions = {
       duration,
-      easing: "cubic-bezier(.36,0,.39,1)",
+      easing: "linear",
       fill: "both",
     };
     const zoom = street.animate(exterior, timing);
@@ -146,12 +149,11 @@ export function useDoorway() {
     }
     let frameId = requestAnimationFrame(advance);
     window.addEventListener("keydown", stop);
-    window.addEventListener("resize", finish);
+
     return () => {
       cancelAnimationFrame(frameId);
       timeline.forEach((a) => a.cancel());
       window.removeEventListener("keydown", stop);
-      window.removeEventListener("resize", finish);
     };
   }, [approaching]);
   return { approaching, enter, setEntry };

@@ -565,7 +565,7 @@ input {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  html:not([data-motion="on"]) * {
     transition: none !important;
     animation: none !important;
   }

@@ -18,7 +18,7 @@
   background: linear-gradient(167deg, #ffe9c8 0%, #ffefd8 36%, #ffc790 78%);
   isolation: isolate;
 }
-.skyline:before {
+.paperSet:before {
   content: "";
   position: absolute;
   inset: 0;
@@ -31,7 +31,7 @@
   );
   transition: opacity 0.8s;
 }
-.night:before {
+.night .paperSet:before {
   opacity: 1;
 }
 .scene .intro {
@@ -47,6 +47,15 @@
 }
 .scenery {
   overflow: visible;
+  transform: translateZ(0);
+}
+.paperSet {
+  background: inherit;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+  transform: translateZ(0);
 }
 .grain {
   mix-blend-mode: overlay;
@@ -164,6 +173,7 @@
   width: 10%;
 }
 .birds {
+  z-index: 1;
   position: absolute;
   left: 70%;
   top: 5%;
@@ -260,7 +270,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skyline button:hover {
+  html:not([data-motion="on"]) .skyline button:hover {
     transform: none;
   }
 }
@@ -296,6 +306,7 @@
   }
 }
 .stars i {
+  z-index: 1;
   position: absolute;
   width: 3px;
   height: 3px;
@@ -328,6 +339,9 @@
 .scene[data-moving] :is(.place, .bloom, .resident, .bot, .sun) {
   pointer-events: none;
 }
+.scene[data-moving] :is(.rig, .skyline *, .robot *) {
+  animation-play-state: paused !important;
+}
 .scene[data-moving] .bloom {
   opacity: 0;
 }
@@ -355,7 +369,7 @@
   z-index: 2;
 }
 .interior[data-entering] :is(.floorNav, footer, .station span) {
-  animation: revealControls 0.23s 1.17s both;
+  animation: revealControls 0.24s 1.41s both;
 }
 @keyframes revealControls {
   from {
@@ -407,64 +421,97 @@
     right: 7px;
   }
 }
+
+.motionToggle span {
+  font-size: 13px;
+  font-weight: 750;
+  padding-right: 5px;
+}
+.motionToggle[data-paused="true"] {
+  background: var(--ink);
+  color: var(--milk);
+}
+@media (max-width: 740px) {
+  .motionToggle span {
+    font-size: 11px;
+  }
+  .motionToggle:has(~ .interior) span {
+    display: none;
+  }
+}
+/* Each stem ends at its own point on the paving. Separate fall and
+   flutter so a change of direction never stops the descent. */
 .petals {
-  --fall: 1cqh;
   position: absolute;
   left: 36%;
-  top: 53%;
+  top: 51%;
   width: 28%;
-  height: 25%;
+  height: 29%;
   pointer-events: none;
+  z-index: 1;
 }
 .petals i {
   display: block;
   position: absolute;
-  width: clamp(7px, 1vw, 17px);
+  width: clamp(8px, 1.04vw, 18px);
+  opacity: 0;
+  --wind: 1;
+}
+.petals b {
+  display: block;
+  width: 100%;
   aspect-ratio: 1.55;
   border-radius: 100% 20% 80% 30%;
   background: linear-gradient(
-    145deg,
-    #fff2d8 10%,
-    #ff849c 48%,
-    #dd315f 55%,
-    #ff97a4
+    140deg,
+    #ffedce 6%,
+    #ff8eab 44%,
+    #ce2558 53%,
+    #ff89ae
   );
-  box-shadow: 1px 2px 2px #9834334f;
-  opacity: 0;
+  box-shadow: 1px 2px 2px #6a2c3140;
 }
-.petals i:nth-child(3n) {
-  background: linear-gradient(140deg, #ffe5cb, #ffafc2 48%, #ea5b79);
-  width: clamp(6px, 0.74vw, 14px);
+.petals i:nth-child(3n) b {
+  background: linear-gradient(140deg, #ffded2, #ff9aab 45%, #e8396c);
+  width: 74%;
 }
 .petals i:nth-child(even) {
   --wind: -1;
 }
+.petals i:nth-child(5n) {
+  --wind: 1.45;
+}
 @media (max-width: 740px) {
   .petals {
-    --fall: 0.52cqh;
-    top: 65%;
-    height: 11%;
-    width: 35%;
+    top: 64%;
     left: 32%;
+    width: 35%;
+    height: 15%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motionToggle {
-    display: none;
+  html:not([data-motion="on"]) .petals i:nth-child(odd) {
+    opacity: 0.9;
+    transform: translateY(100%);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen {
   .petals i {
     animation: falling linear infinite;
   }
+  .petals b {
+    animation: flutter ease-in-out infinite;
+    animation-delay: inherit;
+    animation-duration: inherit;
+  }
   .cloud0 {
-    animation: breeze 12s ease-in-out infinite alternate;
+    animation: breeze 9s ease-in-out infinite alternate;
   }
   .cloud1 {
-    animation: breeze 17s -12s ease-in-out infinite alternate-reverse;
+    animation: breeze 13s -12s ease-in-out infinite alternate-reverse;
   }
   .birds {
-    animation: glide 10s -3s ease-in-out alternate infinite;
+    animation: glide 7s -3s ease-in-out alternate infinite;
   }
   .birds i {
     animation: wings 2.4s infinite;
@@ -484,20 +531,36 @@
   .stars i:nth-child(2n) {
     animation-duration: 5s;
   }
-  .fronds:not(:hover) {
-    animation: leaves 6s ease-in-out infinite alternate;
-  }
+
   .scene .robot .eyes,
   .station .robot .eyes {
     animation: lookAlive 5.3s var(--phase, -1s) infinite;
   }
+  .scene .resident:not(.ts, .chain) .rig,
+  .scene .bot .rig {
+    animation: breathe var(--tempo, 3.3s) var(--phase, -1.4s) ease-in-out
+      infinite;
+  }
+  .scene .bot .rig {
+    --tempo: 3.8s;
+    --lift: -4%;
+  }
+  .scene .vector {
+    --tempo: 3.4s;
+    --phase: -3.1s;
+    --lift: -7%;
+  }
   .scene .cpp {
+    --tempo: 2.8s;
     --phase: -2.7s;
   }
   .scene .sql {
+    --tempo: 4.2s;
     --phase: -0.3s;
   }
   .scene .claw {
+    --tempo: 3.6s;
+    --lift: -6%;
     --phase: -4.5s;
   }
   .scene .ts {
@@ -506,11 +569,11 @@
   .scene .chain {
     --phase: -2.2s;
   }
-  .scene .chain:not(:hover, :focus-visible) .rig {
-    animation: hanging 4s ease-in-out infinite;
+  .scene .chain .rig {
+    animation: hanging 5s ease-in-out infinite;
   }
-  .scene .ts:not(:hover, :focus-visible) .rig {
-    animation: hoverBot 3.7s ease-in-out infinite;
+  .scene .ts .rig {
+    animation: hoverBot 3.1s ease-in-out infinite;
   }
   .ts:not(:hover, :focus-visible) .propeller,
   .station .propeller {
@@ -529,45 +592,67 @@
     animation: curious 7.4s var(--phase, -6s) ease-in-out infinite;
   }
 }
+html[data-background] :is(.city, .interior) *,
 .motionToggle[data-paused="true"]
   ~ :is(.city, .interior)
-  :is(.skyline *, .robot *, .rig, .prop *, .worker *),
+  :is(.skyline *, .robot *, .rig, .acrobat, .prop *, .worker *),
 body:has(dialog[open]) :is(.city, .interior) * {
   animation-play-state: paused !important;
 }
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, var(--lift, -4.8%), 0) rotate(1.8deg);
+  }
+}
 @keyframes falling {
   0% {
-    transform: translate(0, 0) rotate(15deg);
     opacity: 0;
+    transform: translateY(0);
   }
-  8% {
+  8%,
+  81% {
     opacity: 1;
   }
-  20% {
-    transform: translate(calc(2.8cqw * var(--wind, 1)), calc(4.5 * var(--fall)))
-      rotate(120deg) scaleY(0.58);
+  63% {
+    transform: translateY(100%);
   }
-  40% {
-    transform: translate(calc(-1.3cqw * var(--wind, 1)), calc(9 * var(--fall)))
-      rotate(215deg);
+  66% {
+    transform: translateY(98.8%);
   }
-  64% {
-    transform: translate(calc(4cqw * var(--wind, 1)), calc(15 * var(--fall)))
-      rotate(310deg) scaleY(0.45);
+  70%,
+  100% {
+    transform: translateY(100%);
   }
-  79% {
-    opacity: 1;
-    transform: translate(calc(3cqw * var(--wind, 1)), calc(21 * var(--fall)))
-      rotate(380deg) scaleY(0.52);
-  }
-  89%,
+  96%,
   100% {
     opacity: 0;
-    transform: translate(
-        calc(3.6cqw * var(--wind, 1)),
-        calc(21.3 * var(--fall))
-      )
-      rotate(380deg) scaleY(0.48);
+  }
+}
+@keyframes flutter {
+  0% {
+    transform: translateX(0) rotate(14deg) scaleY(0.9);
+  }
+  13% {
+    transform: translateX(calc(2.7cqw * var(--wind))) rotate(129deg)
+      scaleY(0.46);
+  }
+  29% {
+    transform: translateX(calc(-1.6cqw * var(--wind))) rotate(224deg) scaleY(1);
+  }
+  48% {
+    transform: translateX(calc(3.5cqw * var(--wind))) rotate(332deg) scaleY(0.7);
+  }
+  59% {
+    transform: translateX(calc(2.4cqw * var(--wind))) rotate(379deg) scaleY(0.9);
+  }
+  68%,
+  100% {
+    transform: translateX(calc(2.8cqw * var(--wind))) rotate(358deg)
+      scaleY(0.43);
   }
 }
 @keyframes breeze {
@@ -598,14 +683,7 @@ body:has(dialog[open]) :is(.city, .interior) * {
     scale: 1 1;
   }
 }
-@keyframes leaves {
-  from {
-    rotate: -1.5deg;
-  }
-  to {
-    rotate: 2deg;
-  }
-}
+
 @keyframes twinkle {
   to {
     opacity: 0.15;
@@ -626,15 +704,15 @@ body:has(dialog[open]) :is(.city, .interior) * {
 @keyframes hanging {
   0%,
   100% {
-    transform: rotate(-4deg);
+    transform: rotate(-6deg);
   }
   50% {
-    transform: rotate(3deg);
+    transform: rotate(5deg);
   }
 }
 @keyframes hoverBot {
   50% {
-    transform: translateY(-10%) rotate(3deg);
+    transform: translateY(-13%) rotate(4deg);
   }
 }
 @keyframes greeting {
